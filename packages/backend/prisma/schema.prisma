@@ -1,0 +1,677 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MANAGER
+  DIRIGENTE
+  TECNICO
+}
+
+enum StaffRole {
+  PRESIDENTE
+  SEGRETARIO
+  TESORIERE
+  VICEPRESIDENTE
+  CONSIGLIERE
+  DIRIGENTE
+  ALLENATORE
+  PREPARATORE
+  FISIOTERAPISTA
+  MEDICO
+  ALTRO
+}
+
+enum EnrollFormStatus {
+  APERTO
+  CHIUSO
+  BOZZA
+}
+
+enum TransactionType {
+  ENTRATA
+  USCITA
+}
+
+enum PaymentMethod {
+  CONTANTI
+  BONIFICO
+  POS
+  GOLEE_PAY
+  ASSEGNO
+  ALTRO
+}
+
+enum InvoiceType {
+  ATTIVA
+  PASSIVA
+}
+
+enum PartnerType {
+  FORNITORE
+  CLIENTE
+  ENTRAMBI
+}
+
+enum PriceListItemType {
+  TARIFFA
+  PACCHETTO
+  SCONTO
+}
+
+enum AppAccountStatus {
+  ATTIVO
+  INVITATO
+  NON_ATTIVO
+}
+
+enum AppAccountRole {
+  ATLETA
+  GENITORE
+  STAFF
+}
+
+enum AttendanceStatus {
+  PRESENTE
+  ASSENTE
+  GIUSTIFICATO
+}
+
+enum InvoiceStatus {
+  BOZZA
+  EMESSA
+  PAGATA
+  ANNULLATA
+}
+
+enum AssemblyType {
+  ORDINARIA
+  STRAORDINARIA
+}
+
+enum PostStatus {
+  PUBBLICATO
+  BOZZA
+}
+
+enum ReceiptType {
+  ENTRATA
+  USCITA
+}
+
+enum Periodicity {
+  MENSILE
+  BIMESTRALE
+  TRIMESTRALE
+  SEMESTRALE
+  ANNUALE
+  UNA_TANTUM
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  password       String
+  role           UserRole  @default(MANAGER)
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  staffId        String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+}
+
+model Organization {
+  id              String    @id @default(cuid())
+  ragioneSociale  String
+  tipoSocieta     String?
+  logo            String?
+  colorePrimario  String?   @default("#3b82f6")
+  coloreSecondario String?  @default("#1e293b")
+  denominazione   String?
+  annoFondazione  Int?
+  sportPraticati  String[]
+  codiceFiscale   String?
+  partitaIva      String?
+  regimeFiscale   String?
+  sedeLegale      String?
+  sedeOperativa   String?
+  email           String?
+  telefono        String?
+  siteWeb         String?
+  firmaPresidente String?
+  facebook        String?
+  instagram       String?
+  youtube         String?
+  tiktok          String?
+  twitter         String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  users           User[]
+  seasons         Season[]
+  athletes        Athlete[]
+  staffMembers    StaffMember[]
+  groups          Group[]
+  events          Event[]
+  partners        Partner[]
+  wallets         Wallet[]
+  priceListItems  PriceListItem[]
+  posts           Post[]
+  members         Member[]
+  volunteers      Volunteer[]
+  assemblies      Assembly[]
+  federations      Federation[]
+  sponsors         Sponsor[]
+  transactions     Transaction[]
+  forecastRevenues ForecastRevenue[]
+  forecastExpenses ForecastExpense[]
+  bankTransfers    BankTransfer[]
+  reasons          Reason[]
+  categories       Category[]
+  compensations    Compensation[]
+}
+
+model Season {
+  id             String    @id @default(cuid())
+  nome           String
+  dataInizio     DateTime
+  dataFine       DateTime
+  isCurrent      Boolean   @default(false)
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime  @default(now())
+
+  athletes       AthleteGroupSeason[]
+  groups         Group[]
+
+  @@index([organizationId])
+}
+
+model Athlete {
+  id             String    @id @default(cuid())
+  nome           String
+  cognome        String
+  dataNascita    DateTime?
+  codiceFiscale  String?
+  email          String?
+  telefono       String?
+  foto           String?
+  isArchived     Boolean   @default(false)
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  groupSeasons      AthleteGroupSeason[]
+  attendances       Attendance[]
+  consents          Consent[]
+  transactions      Transaction[]
+  appAccount        AppAccount?
+  documents         Document[]
+  forecastRevenues  ForecastRevenue[]
+
+  @@index([organizationId])
+  @@index([codiceFiscale])
+}
+
+model StaffMember {
+  id             String    @id @default(cuid())
+  nome           String
+  cognome        String
+  dataNascita    DateTime?
+  codiceFiscale  String?
+  email          String?
+  telefono       String?
+  foto           String?
+  ruolo          StaffRole
+  isArchived     Boolean   @default(false)
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  groups         StaffGroupAssignment[]
+  events         Event[]   @relation("EventResponsabile")
+  documents      Document[]
+  compensations  Compensation[]
+
+  @@index([organizationId])
+}
+
+model Group {
+  id             String    @id @default(cuid())
+  nome           String
+  tipo           String?
+  season         Season    @relation(fields: [seasonId], references: [id])
+  seasonId       String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  athleteSeasons AthleteGroupSeason[]
+  staffAssignments StaffGroupAssignment[]
+  events         Event[]
+  priceListItems PriceListItem[]
+  enrollForms    EnrollForm[]
+
+  @@index([organizationId])
+  @@index([seasonId])
+}
+
+model AthleteGroupSeason {
+  id         String   @id @default(cuid())
+  athlete    Athlete  @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  athleteId  String
+  group      Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId    String
+  season     Season   @relation(fields: [seasonId], references: [id])
+  seasonId   String
+  confermato Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@unique([athleteId, groupId, seasonId])
+}
+
+model StaffGroupAssignment {
+  id          String      @id @default(cuid())
+  staff       StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  staffId     String
+  group       Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId     String
+  createdAt   DateTime    @default(now())
+
+  @@unique([staffId, groupId])
+}
+
+model Event {
+  id             String    @id @default(cuid())
+  titolo         String
+  tipo           String
+  dataOra        DateTime
+  dataFine       DateTime?
+  luogo          String?
+  descrizione    String?
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  group          Group?    @relation(fields: [groupId], references: [id])
+  groupId        String?
+  responsabile   StaffMember? @relation("EventResponsabile", fields: [responsabileId], references: [id])
+  responsabileId String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  attendances    Attendance[]
+
+  @@index([organizationId])
+  @@index([dataOra])
+}
+
+model Attendance {
+  id         String           @id @default(cuid())
+  athlete    Athlete          @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  athleteId  String
+  event      Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId    String
+  stato      AttendanceStatus @default(PRESENTE)
+  note       String?
+  createdAt  DateTime         @default(now())
+
+  @@unique([athleteId, eventId])
+}
+
+model EnrollForm {
+  id              String           @id @default(cuid())
+  nome            String
+  stato           EnrollFormStatus @default(BOZZA)
+  group           Group?           @relation(fields: [groupId], references: [id])
+  groupId         String?
+  stagione        String?
+  gestioneStagione String?         @default("AUTOMATICA")
+  numRichieste    Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model Consent {
+  id               String    @id @default(cuid())
+  tipo             String
+  descrizione      String?
+  obbligatorio     Boolean   @default(false)
+  athlete          Athlete   @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  athleteId        String
+  accettato        Boolean   @default(false)
+  dataAccettazione DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([athleteId])
+}
+
+model Transaction {
+  id             String          @id @default(cuid())
+  importo        Float
+  tipo           TransactionType
+  causale        String
+  metodoPagamento PaymentMethod  @default(CONTANTI)
+  data           DateTime        @default(now())
+  note           String?
+  wallet         Wallet?         @relation(fields: [walletId], references: [id])
+  walletId       String?
+  athlete        Athlete?        @relation(fields: [athleteId], references: [id])
+  athleteId      String?
+  organization   Organization?   @relation(fields: [organizationId], references: [id])
+  organizationId String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  receipts       Receipt[]
+  invoices       Invoice[]
+
+  @@index([organizationId])
+  @@index([data])
+  @@index([tipo])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  numero         String
+  tipo           InvoiceType
+  importo        Float
+  data           DateTime
+  stato          InvoiceStatus @default(BOZZA)
+  partner        Partner?      @relation(fields: [partnerId], references: [id])
+  partnerId      String?
+  transaction    Transaction?  @relation(fields: [transactionId], references: [id])
+  transactionId  String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Receipt {
+  id             String      @id @default(cuid())
+  numero         String
+  tipo           ReceiptType
+  importo        Float
+  data           DateTime
+  transaction    Transaction? @relation(fields: [transactionId], references: [id])
+  transactionId  String?
+  firmaPresidente Boolean    @default(false)
+  createdAt      DateTime    @default(now())
+}
+
+model Partner {
+  id             String      @id @default(cuid())
+  nome           String
+  partitaIva     String?
+  codiceFiscale  String?
+  iban           String?
+  email          String?
+  telefono       String?
+  tipo           PartnerType @default(FORNITORE)
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  invoices          Invoice[]
+  forecastExpenses  ForecastExpense[]
+
+  @@index([organizationId])
+}
+
+model Wallet {
+  id             String    @id @default(cuid())
+  nome           String
+  tipo           String
+  saldoIniziale  Float     @default(0)
+  iban           String?
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime  @default(now())
+
+  transactions      Transaction[]
+  bankTransfersFrom BankTransfer[] @relation("WalletFrom")
+  bankTransfersTo   BankTransfer[] @relation("WalletTo")
+
+  @@index([organizationId])
+}
+
+model PriceListItem {
+  id             String            @id @default(cuid())
+  nome           String
+  tipo           PriceListItemType
+  importo        Float
+  periodicita    Periodicity?
+  descrizione    String?
+  group          Group?            @relation(fields: [groupId], references: [id])
+  groupId        String?
+  organization   Organization      @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([organizationId])
+}
+
+model Document {
+  id             String      @id @default(cuid())
+  templateId     String
+  nome           String
+  categoria      String?
+  athlete        Athlete?    @relation(fields: [athleteId], references: [id])
+  athleteId      String?
+  staff          StaffMember? @relation(fields: [staffId], references: [id])
+  staffId        String?
+  generatoIl     DateTime    @default(now())
+  url            String?
+  createdAt      DateTime    @default(now())
+}
+
+model Post {
+  id             String     @id @default(cuid())
+  titolo         String
+  contenuto      String
+  immagini       String[]
+  stato          PostStatus @default(BOZZA)
+  groupId        String?
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  pubblicatoIl   DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([organizationId])
+}
+
+model AppAccount {
+  id         String           @id @default(cuid())
+  athlete    Athlete          @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  athleteId  String           @unique
+  email      String?
+  stato      AppAccountStatus @default(NON_ATTIVO)
+  ruolo      AppAccountRole   @default(ATLETA)
+  inviatoIl  DateTime?
+  attivatoIl DateTime?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+}
+
+model Member {
+  id               String    @id @default(cuid())
+  nome             String
+  cognome          String
+  dataNascita      DateTime?
+  codiceFiscale    String?
+  email            String?
+  telefono         String?
+  dataIscrizione   DateTime  @default(now())
+  quotaAssociativa Float?
+  pagato           Boolean   @default(false)
+  organization     Organization @relation(fields: [organizationId], references: [id])
+  organizationId   String
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([organizationId])
+}
+
+model Volunteer {
+  id             String    @id @default(cuid())
+  nome           String
+  cognome        String
+  codiceFiscale  String?
+  email          String?
+  telefono       String?
+  dataInizio     DateTime
+  dataFine       DateTime?
+  attivita       String?
+  oreSvolte      Float     @default(0)
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+}
+
+model Assembly {
+  id             String       @id @default(cuid())
+  tipo           AssemblyType
+  data           DateTime
+  luogo          String?
+  ordineGiorno   String?
+  verbale        String?
+  presenze       Int          @default(0)
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model Federation {
+  id             String    @id @default(cuid())
+  nome           String
+  sigla          String?
+  numeroAffiliazione String?
+  stagione       String?
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime  @default(now())
+
+  @@index([organizationId])
+}
+
+model Sponsor {
+  id             String    @id @default(cuid())
+  nome           String
+  logo           String?
+  link           String?
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime  @default(now())
+
+  @@index([organizationId])
+}
+
+model ForecastRevenue {
+  id             String    @id @default(uuid())
+  athleteId      String?
+  athlete        Athlete?  @relation(fields: [athleteId], references: [id])
+  description    String
+  amount         Float
+  dueDate        DateTime
+  status         String    @default("DA_PAGARE")
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+  @@index([athleteId])
+}
+
+model ForecastExpense {
+  id             String    @id @default(uuid())
+  description    String
+  amount         Float
+  dueDate        DateTime
+  status         String    @default("DA_PAGARE")
+  partnerId      String?
+  partner        Partner?  @relation(fields: [partnerId], references: [id])
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+  @@index([partnerId])
+}
+
+model BankTransfer {
+  id             String    @id @default(uuid())
+  walletFromId   String
+  walletFrom     Wallet    @relation("WalletFrom", fields: [walletFromId], references: [id])
+  walletToId     String
+  walletTo       Wallet    @relation("WalletTo", fields: [walletToId], references: [id])
+  amount         Float
+  date           DateTime
+  notes          String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+}
+
+model Reason {
+  id             String    @id @default(uuid())
+  name           String
+  description    String?
+  type           String    @default("ENTRAMBI")
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+}
+
+model Category {
+  id             String    @id @default(uuid())
+  name           String
+  description    String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+}
+
+model Compensation {
+  id             String      @id @default(uuid())
+  staffId        String
+  staff          StaffMember @relation(fields: [staffId], references: [id])
+  amount         Float
+  period         String
+  date           DateTime
+  status         String      @default("BOZZA")
+  description    String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([organizationId])
+  @@index([staffId])
+}

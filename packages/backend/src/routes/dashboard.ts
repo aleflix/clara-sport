@@ -1,0 +1,41 @@
+import { Router, Response } from 'express'
+import { PrismaClient } from '@prisma/client'
+import { verifyToken, AuthRequest } from '../middleware/auth'
+
+const router = Router()
+const prisma = new PrismaClient()
+
+// GET /
+router.get('/', verifyToken, async (req: AuthRequest, res: Response) => {
+  try {
+    const orgId = req.user!.organizationId
+
+    const today = new Date()
+    const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+    const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
+
+    const [totalAthletes, totalGroups, entrate, uscite, eventiOggi, daIncassareAgg, daPagareAgg] = await Promise.all([
+      prisma.athlete.count({ where: { organizationId: orgId, isArchived: false } }),
+      prisma.group.count({ where: { organizationId: orgId } }),
+      prisma.transaction.aggregate({ where: { organizationId: orgId, tipo: 'ENTRATA' }, _sum: { importo: true } }),
+      prisma.transaction.aggregate({ where: { organizationId: orgId, tipo: 'USCITA' }, _sum: { importo: true } }),
+      prisma.event.count({ where: { organizationId: orgId, dataOra: { gte: startOfDay, lt: endOfDay } } }),
+      prisma.forecastRevenue.aggregate({ where: { organizationId: orgId, status: { in: ['DA_PAGARE', 'PARZIALE'] } }, _sum: { amount: true } }),
+      prisma.forecastExpense.aggregate({ where: { organizationId: orgId, status: { not: 'PAGATO' } }, _sum: { amount: true } }),
+    ])
+
+    res.json({
+      totalAthletes,
+      totalGroups,
+      totalIncassato: entrate._sum.importo || 0,
+      daIncassare: daIncassareAgg._sum.amount || 0,
+      totalPagato: uscite._sum.importo || 0,
+      daPagare: daPagareAgg._sum.amount || 0,
+      eventiOggi,
+    })
+  } catch (error) {
+    res.status(500).json({ error: 'Errore interno' })
+  }
+})
+
+export default router
