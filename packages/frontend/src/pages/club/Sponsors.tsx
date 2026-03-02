@@ -26,14 +26,14 @@ export default function Sponsors() {
 
   const { data: sponsors = [], isLoading } = useQuery({
     queryKey: ['sponsors'],
-    queryFn: () => api.get<Sponsor[]>('/api/organizations/current/sponsors').then(r => r.data),
+    queryFn: () => api.get<Sponsor[]>('/organizations/sponsors').then(r => r.data),
   })
 
   const saveMutation = useMutation({
     mutationFn: (data: SponsorForm) =>
       editing
-        ? api.put(`/api/organizations/current/sponsors/${editing.id}`, data)
-        : api.post('/api/organizations/current/sponsors', data),
+        ? api.put(`/organizations/sponsors/${editing.id}`, data)
+        : api.post('/organizations/sponsors', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sponsors'] })
       toast.success(editing ? 'Sponsor aggiornato' : 'Sponsor aggiunto')
@@ -43,7 +43,7 @@ export default function Sponsors() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/organizations/current/sponsors/${id}`),
+    mutationFn: (id: string) => api.delete(`/organizations/sponsors/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sponsors'] })
       toast.success('Sponsor eliminato')
@@ -89,7 +89,7 @@ export default function Sponsors() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Sponsor</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
           <Plus className="h-4 w-4" /> Nuovo Sponsor
         </button>
       </div>
@@ -101,7 +101,7 @@ export default function Sponsors() {
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" />
+          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" />
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">
@@ -120,13 +120,13 @@ export default function Sponsors() {
               </div>
               <h3 className="text-sm font-medium text-gray-900">{sponsor.nome}</h3>
               {sponsor.link && (
-                <a href={sponsor.link} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-center gap-1 text-xs text-blue-600 hover:underline">
+                <a href={sponsor.link} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-center gap-1 text-xs text-[#204798] hover:underline">
                   <ExternalLink className="h-3 w-3" /> Visita sito
                 </a>
               )}
               <div className="mt-3 flex gap-2">
-                <button onClick={() => openEdit(sponsor)} className="text-gray-400 hover:text-blue-600"><Pencil className="h-4 w-4" /></button>
-                <button onClick={() => { if (confirm(`Eliminare "${sponsor.nome}"?`)) deleteMutation.mutate(sponsor.id) }} className="text-gray-400 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={() => openEdit(sponsor)} className="text-gray-400 hover:text-[#204798]"><Pencil className="h-4 w-4" /></button>
+                <button onClick={() => { if (confirm(`Eliminare "${sponsor.nome}"?`)) deleteMutation.mutate(sponsor.id) }} className="text-gray-400 hover:text-[#F5333F]"><Trash2 className="h-4 w-4" /></button>
               </div>
             </div>
           ))}
@@ -161,7 +161,7 @@ export default function Sponsors() {
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

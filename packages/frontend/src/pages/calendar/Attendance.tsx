@@ -7,7 +7,7 @@ import api from '../../hooks/useApi'
 interface Event {
   id: string
   titolo: string
-  data: string
+  dataOra: string
   tipo: string
 }
 
@@ -35,17 +35,17 @@ export default function Attendance() {
 
   const { data: events = [] } = useQuery({
     queryKey: ['events'],
-    queryFn: () => api.get<Event[]>('/api/events').then(r => r.data),
+    queryFn: () => api.get<Event[]>('/events').then(r => r.data),
   })
 
   const { data: attendances = [], isLoading } = useQuery({
     queryKey: ['attendances', selectedEvent],
-    queryFn: () => api.get<AttendanceRecord[]>(`/api/attendances?eventId=${selectedEvent}`).then(r => r.data),
+    queryFn: () => api.get<AttendanceRecord[]>(`/attendances?eventId=${selectedEvent}`).then(r => r.data),
     enabled: !!selectedEvent,
   })
 
   const recentEvents = useMemo(() =>
-    [...events].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 10),
+    [...events].sort((a, b) => (b.dataOra ?? '').localeCompare(a.dataOra ?? '')).slice(0, 10),
     [events]
   )
 
@@ -54,7 +54,7 @@ export default function Attendance() {
     queryFn: async () => {
       const results = await Promise.all(
         recentEvents.map(ev =>
-          api.get<AttendanceRecord[]>(`/api/attendances?eventId=${ev.id}`)
+          api.get<AttendanceRecord[]>(`/attendances?eventId=${ev.id}`)
             .then(r => r.data.map(a => ({ ...a, eventId: ev.id })))
             .catch(() => [])
         )
@@ -83,7 +83,7 @@ export default function Attendance() {
 
   const saveMutation = useMutation({
     mutationFn: (data: { eventId: string; atletaId: string; stato: string }) =>
-      api.post('/api/attendances', data),
+      api.post('/attendances', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['attendances', selectedEvent] })
       toast.success('Presenza aggiornata')
@@ -120,10 +120,10 @@ export default function Attendance() {
       <h1 className="text-2xl font-bold text-gray-900">Presenze</h1>
 
       <div className="flex items-center gap-1 rounded-lg border border-gray-300 p-1 w-fit">
-        <button onClick={() => setTab('evento')} className={`rounded-md px-4 py-1.5 text-sm ${tab === 'evento' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}`}>
+        <button onClick={() => setTab('evento')} className={`rounded-md px-4 py-1.5 text-sm ${tab === 'evento' ? 'bg-[#204798] text-white' : 'hover:bg-gray-100'}`}>
           Per evento
         </button>
-        <button onClick={() => setTab('persona')} className={`rounded-md px-4 py-1.5 text-sm flex items-center gap-1.5 ${tab === 'persona' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}`}>
+        <button onClick={() => setTab('persona')} className={`rounded-md px-4 py-1.5 text-sm flex items-center gap-1.5 ${tab === 'persona' ? 'bg-[#204798] text-white' : 'hover:bg-gray-100'}`}>
           <Users className="h-3.5 w-3.5" /> Per persona
         </button>
       </div>
@@ -140,7 +140,7 @@ export default function Attendance() {
               >
                 <option value="">Seleziona un evento...</option>
                 {events.map(ev => (
-                  <option key={ev.id} value={ev.id}>{ev.data} — {ev.titolo}</option>
+                  <option key={ev.id} value={ev.id}>{ev.dataOra ? new Date(ev.dataOra).toLocaleDateString('it-IT') : ''} — {ev.titolo}</option>
                 ))}
               </select>
             </div>
@@ -154,8 +154,8 @@ export default function Attendance() {
                   <p className="text-sm text-green-600">Presenti</p>
                 </div>
                 <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center">
-                  <p className="text-2xl font-bold text-red-700">{stats.assenti}</p>
-                  <p className="text-sm text-red-600">Assenti</p>
+                  <p className="text-2xl font-bold text-[#F5333F]">{stats.assenti}</p>
+                  <p className="text-sm text-[#F5333F]">Assenti</p>
                 </div>
                 <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-center">
                   <p className="text-2xl font-bold text-yellow-700">{stats.giustificati}</p>
@@ -169,7 +169,7 @@ export default function Attendance() {
               </div>
 
               {isLoading ? (
-                <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+                <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
               ) : filtered.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">Nessun atleta trovato</div>
               ) : (
@@ -200,7 +200,7 @@ export default function Attendance() {
                               <button onClick={() => markAttendance(a.atletaId, 'presente')} className={`rounded-lg p-2 ${a.stato === 'presente' ? 'bg-green-100 text-green-700' : 'text-gray-400 hover:bg-green-50 hover:text-green-600'}`} title="Presente">
                                 <Check className="h-4 w-4" />
                               </button>
-                              <button onClick={() => markAttendance(a.atletaId, 'assente')} className={`rounded-lg p-2 ${a.stato === 'assente' ? 'bg-red-100 text-red-700' : 'text-gray-400 hover:bg-red-50 hover:text-red-600'}`} title="Assente">
+                              <button onClick={() => markAttendance(a.atletaId, 'assente')} className={`rounded-lg p-2 ${a.stato === 'assente' ? 'bg-red-100 text-[#F5333F]' : 'text-gray-400 hover:bg-[#F5333F]/5 hover:text-[#F5333F]'}`} title="Assente">
                                 <XIcon className="h-4 w-4" />
                               </button>
                               <button onClick={() => markAttendance(a.atletaId, 'giustificato')} className={`rounded-lg p-2 ${a.stato === 'giustificato' ? 'bg-yellow-100 text-yellow-700' : 'text-gray-400 hover:bg-yellow-50 hover:text-yellow-600'}`} title="Giustificato">
@@ -236,13 +236,13 @@ export default function Attendance() {
                     <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500 sticky left-0 bg-gray-50 z-10">Atleta</th>
                     {recentEvents.map(ev => (
                       <th key={ev.id} className="px-2 py-3 text-center text-xs font-medium text-gray-500 min-w-[80px]">
-                        <div>{ev.data ? new Date(ev.data).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }) : ''}</div>
+                        <div>{ev.dataOra ? new Date(ev.dataOra).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }) : ''}</div>
                         <div className="truncate max-w-[80px] font-normal">{ev.titolo}</div>
                       </th>
                     ))}
                     <th className="px-3 py-3 text-center text-xs font-medium uppercase text-gray-500 bg-green-50">Presenze</th>
                     <th className="px-3 py-3 text-center text-xs font-medium uppercase text-gray-500 bg-red-50">Assenze</th>
-                    <th className="px-3 py-3 text-center text-xs font-medium uppercase text-gray-500 bg-blue-50">%</th>
+                    <th className="px-3 py-3 text-center text-xs font-medium uppercase text-gray-500 bg-[#204798]/5">%</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 bg-white">
@@ -259,7 +259,7 @@ export default function Attendance() {
                               {stato === 'presente' ? (
                                 <span className="inline-block h-6 w-6 rounded-full bg-green-500 text-white text-xs leading-6">P</span>
                               ) : stato === 'assente' ? (
-                                <span className="inline-block h-6 w-6 rounded-full bg-red-500 text-white text-xs leading-6">A</span>
+                                <span className="inline-block h-6 w-6 rounded-full bg-[#F5333F] text-white text-xs leading-6">A</span>
                               ) : stato === 'giustificato' ? (
                                 <span className="inline-block h-6 w-6 rounded-full bg-yellow-400 text-white text-xs leading-6">G</span>
                               ) : (
@@ -269,9 +269,9 @@ export default function Attendance() {
                           )
                         })}
                         <td className="px-3 py-3 text-center text-sm font-medium text-green-700 bg-green-50">{pStats.presenti}</td>
-                        <td className="px-3 py-3 text-center text-sm font-medium text-red-700 bg-red-50">{pStats.assenti}</td>
-                        <td className="px-3 py-3 text-center text-sm font-medium bg-blue-50">
-                          <span className={pct >= 75 ? 'text-green-700' : pct >= 50 ? 'text-yellow-700' : 'text-red-700'}>{pct}%</span>
+                        <td className="px-3 py-3 text-center text-sm font-medium text-[#F5333F] bg-red-50">{pStats.assenti}</td>
+                        <td className="px-3 py-3 text-center text-sm font-medium bg-[#204798]/5">
+                          <span className={pct >= 75 ? 'text-green-700' : pct >= 50 ? 'text-yellow-700' : 'text-[#F5333F]'}>{pct}%</span>
                         </td>
                       </tr>
                     )

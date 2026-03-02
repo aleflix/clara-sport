@@ -37,23 +37,23 @@ export default function EnrollForms() {
 
   const { data: forms = [], isLoading } = useQuery({
     queryKey: ['enroll-forms'],
-    queryFn: () => api.get<EnrollForm[]>('/api/enroll-forms').then(r => r.data),
+    queryFn: () => api.get<EnrollForm[]>('/enroll-forms').then(r => r.data),
   })
 
   const createMutation = useMutation({
-    mutationFn: (data: FormData) => api.post('/api/enroll-forms', data),
+    mutationFn: (data: FormData) => api.post('/enroll-forms', data),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['enroll-forms'] }); toast.success('Modulo creato'); closeModal() },
     onError: () => toast.error('Errore nella creazione'),
   })
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<EnrollForm> }) => api.put(`/api/enroll-forms/${id}`, data),
+    mutationFn: ({ id, data }: { id: string; data: Partial<EnrollForm> }) => api.put(`/enroll-forms/${id}`, data),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['enroll-forms'] }); toast.success('Modulo aggiornato'); closeModal() },
     onError: () => toast.error('Errore nell\'aggiornamento'),
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/enroll-forms/${id}`),
+    mutationFn: (id: string) => api.delete(`/enroll-forms/${id}`),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['enroll-forms'] }); toast.success('Modulo eliminato') },
     onError: () => toast.error('Errore nell\'eliminazione'),
   })
@@ -102,7 +102,7 @@ export default function EnrollForms() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Moduli di Iscrizione</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
           <Plus className="h-4 w-4" /> Nuovo Modulo
         </button>
       </div>
@@ -121,7 +121,7 @@ export default function EnrollForms() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">Nessun modulo trovato</div>
       ) : (
@@ -150,7 +150,7 @@ export default function EnrollForms() {
                   <td className="px-6 py-4 text-sm text-gray-600">{f.stagione}</td>
                   <td className="px-6 py-4 text-center">
                     <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
-                      f.gestioneStagione === 'AUTOMATICA' ? 'bg-blue-100 text-blue-800' : 'bg-orange-100 text-orange-800'
+                      f.gestioneStagione === 'AUTOMATICA' ? 'bg-[#204798]/10 text-[#204798]' : 'bg-orange-100 text-orange-800'
                     }`}>
                       {f.gestioneStagione === 'AUTOMATICA' ? 'Automatica' : 'Manuale'}
                     </span>
@@ -159,12 +159,12 @@ export default function EnrollForms() {
                     {f.stato === 'APERTO' && (
                       <button onClick={() => copyPublicLink(f)} className="mr-1 text-gray-400 hover:text-green-600" title="Copia link pubblico"><Link2 className="h-4 w-4" /></button>
                     )}
-                    <button onClick={() => openEdit(f)} className="mr-1 text-gray-400 hover:text-blue-600" title="Modifica"><Pencil className="h-4 w-4" /></button>
-                    <button onClick={() => handleDuplicate(f)} className="mr-1 text-gray-400 hover:text-blue-600" title="Duplica"><Copy className="h-4 w-4" /></button>
+                    <button onClick={() => openEdit(f)} className="mr-1 text-gray-400 hover:text-[#204798]" title="Modifica"><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => handleDuplicate(f)} className="mr-1 text-gray-400 hover:text-[#204798]" title="Duplica"><Copy className="h-4 w-4" /></button>
                     <button onClick={() => handleToggleStatus(f)} className="mr-1 text-gray-400 hover:text-yellow-600" title={f.stato === 'APERTO' ? 'Chiudi' : 'Apri'}>
                       {f.stato === 'APERTO' ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
                     </button>
-                    <button onClick={() => handleDelete(f)} className="text-gray-400 hover:text-red-600" title="Elimina"><Trash2 className="h-4 w-4" /></button>
+                    <button onClick={() => handleDelete(f)} className="text-gray-400 hover:text-[#F5333F]" title="Elimina"><Trash2 className="h-4 w-4" /></button>
                   </td>
                 </tr>
               ))}
@@ -197,7 +197,7 @@ export default function EnrollForms() {
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">Annulla</button>
-                <button type="submit" className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">{editing ? 'Salva' : 'Crea'}</button>
+                <button type="submit" className="rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">{editing ? 'Salva' : 'Crea'}</button>
               </div>
             </form>
           </div>

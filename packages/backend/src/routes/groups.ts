@@ -8,11 +8,20 @@ const prisma = new PrismaClient()
 router.get('/', verifyToken, async (req: AuthRequest, res: Response) => {
   try {
     const orgId = req.user!.organizationId
-    const { seasonId } = req.query
+    const { seasonId, stagione, search } = req.query
 
-    const { search } = req.query
     const where: any = { organizationId: orgId }
-    if (seasonId) where.seasonId = seasonId as string
+
+    // Resolve season name → ID
+    let resolvedSeasonId = seasonId as string | undefined
+    if (stagione && !resolvedSeasonId) {
+      const season = await prisma.season.findFirst({
+        where: { organizationId: orgId, nome: stagione as string },
+      })
+      if (season) resolvedSeasonId = season.id
+    }
+    if (resolvedSeasonId) where.seasonId = resolvedSeasonId
+
     if (search) {
       where.nome = { contains: search as string, mode: 'insensitive' }
     }
@@ -21,12 +30,27 @@ router.get('/', verifyToken, async (req: AuthRequest, res: Response) => {
       where,
       include: {
         season: true,
-        _count: { select: { athleteSeasons: true } },
+        _count: {
+          select: {
+            athleteSeasons: true,
+            staffAssignments: true,
+          },
+        },
       },
       orderBy: { nome: 'asc' },
     })
-    res.json(items)
+
+    const result = items.map(g => ({
+      ...g,
+      atleti_count: g._count.athleteSeasons,
+      tecnici_count: g._count.staffAssignments,
+      dirigenti_count: 0,
+      stagione: g.season?.nome ?? '',
+    }))
+
+    res.json(result)
   } catch (error) {
+    console.error(error)
     res.status(500).json({ error: 'Errore interno' })
   }
 })

@@ -24,11 +24,11 @@ export default function ReceiptsExpenses() {
 
   const { data: receipts = [], isLoading } = useQuery({
     queryKey: ['receipts', 'USCITA'],
-    queryFn: () => api.get('/api/receipts?tipo=USCITA').then(r => r.data),
+    queryFn: () => api.get('/receipts?tipo=USCITA').then(r => r.data),
   })
 
   const saveMutation = useMutation({
-    mutationFn: (data: typeof form) => api.post('/api/receipts', { ...data, tipo: 'USCITA' }),
+    mutationFn: (data: typeof form) => api.post('/receipts', { ...data, tipo: 'USCITA' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['receipts', 'USCITA'] })
       toast.success('Ricevuta creata')
@@ -49,7 +49,7 @@ export default function ReceiptsExpenses() {
 
   const handleDownload = async (id: string) => {
     try {
-      const res = await api.get(`/api/receipts/${id}/download`, { responseType: 'blob' })
+      const res = await api.get(`/receipts/${id}/download`, { responseType: 'blob' })
       const url = window.URL.createObjectURL(new Blob([res.data]))
       const link = document.createElement('a')
       link.href = url
@@ -70,14 +70,14 @@ export default function ReceiptsExpenses() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Ricevute Uscite</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 bg-[#204798] text-white px-4 py-2 rounded-lg hover:bg-[#1a3c82]">
           <Plus className="w-4 h-4" /> Nuova Ricevuta
         </button>
       </div>
 
       <div className="mb-4 relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-        <input type="text" placeholder="Cerca ricevute..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+        <input type="text" placeholder="Cerca ricevute..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#204798] focus:border-transparent" />
       </div>
 
       {isLoading ? (
@@ -100,11 +100,11 @@ export default function ReceiptsExpenses() {
               {filtered.map((r: Receipt) => (
                 <tr key={r.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 text-sm font-medium text-gray-900">{r.numero}</td>
-                  <td className="px-6 py-4 text-sm text-red-700 font-medium">{formatCurrency(r.importo)}</td>
+                  <td className="px-6 py-4 text-sm text-[#F5333F] font-medium">{formatCurrency(r.importo)}</td>
                   <td className="px-6 py-4 text-sm text-gray-700">{new Date(r.data).toLocaleDateString('it-IT')}</td>
                   <td className="px-6 py-4 text-sm text-gray-700 max-w-xs truncate">{r.descrizione}</td>
                   <td className="px-6 py-4 text-right">
-                    <button onClick={() => handleDownload(r.id)} className="text-blue-600 hover:text-blue-800"><Download className="w-4 h-4 inline" /></button>
+                    <button onClick={() => handleDownload(r.id)} className="text-[#204798] hover:text-[#204798]"><Download className="w-4 h-4 inline" /></button>
                   </td>
                 </tr>
               ))}
@@ -120,23 +120,23 @@ export default function ReceiptsExpenses() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Importo (€)</label>
-                <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Data</label>
-                <input type="date" required value={form.data} onChange={e => setForm({ ...form, data: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="date" required value={form.data} onChange={e => setForm({ ...form, data: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">ID Transazione</label>
-                <input type="text" value={form.transactionId} onChange={e => setForm({ ...form, transactionId: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="text" value={form.transactionId} onChange={e => setForm({ ...form, transactionId: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Descrizione</label>
-                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

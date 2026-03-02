@@ -10,7 +10,7 @@ export default function Signature() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['organization'],
-    queryFn: () => api.get('/api/organizations/current').then(r => r.data),
+    queryFn: () => api.get('/organizations/me').then(r => r.data),
   })
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function Signature() {
   }, [data])
 
   const saveMutation = useMutation({
-    mutationFn: (firmaPresidente: string) => api.put('/api/organizations/current', { firmaPresidente }),
+    mutationFn: (firmaPresidente: string) => api.put('/organizations/me', { firmaPresidente }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['organization'] })
       toast.success('Firma salvata')
@@ -48,7 +48,7 @@ export default function Signature() {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" />
+        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" />
       </div>
     )
   }
@@ -64,7 +64,7 @@ export default function Signature() {
               <img src={firma} alt="Firma Presidente" className="max-h-40 object-contain" />
             </div>
             <div className="flex justify-end gap-3">
-              <button onClick={handleRemove} className="flex items-center gap-2 rounded-lg border border-red-300 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+              <button onClick={handleRemove} className="flex items-center gap-2 rounded-lg border border-red-300 px-4 py-2 text-sm text-[#F5333F] hover:bg-[#F5333F]/5">
                 <Trash2 className="h-4 w-4" /> Rimuovi
               </button>
               <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">
@@ -74,7 +74,7 @@ export default function Signature() {
               <button
                 onClick={handleSave}
                 disabled={saveMutation.isPending}
-                className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82] disabled:opacity-50"
               >
                 <Save className="h-4 w-4" />
                 {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
@@ -87,7 +87,7 @@ export default function Signature() {
               <Upload className="h-8 w-8 text-gray-400" />
             </div>
             <p className="text-sm text-gray-500">Nessuna firma caricata</p>
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+            <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
               <Upload className="h-4 w-4" /> Carica Firma
               <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
             </label>

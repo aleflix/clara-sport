@@ -8,17 +8,79 @@ const prisma = new PrismaClient()
 router.get('/', verifyToken, async (req: AuthRequest, res: Response) => {
   try {
     const orgId = req.user!.organizationId
-    const { athleteId, tipo, accettato, groupId } = req.query
+    const { stagione, athleteId, groupId } = req.query
 
-    const where: any = { athlete: { organizationId: orgId } }
-    if (athleteId) where.athleteId = athleteId as string
-    if (tipo) where.tipo = tipo as string
-    if (accettato !== undefined) where.accettato = accettato === 'true'
-    if (groupId) where.athlete.groupSeasons = { some: { groupId: groupId as string } }
+    // Trova la stagione per nome (es. "2025/2026")
+    let seasonId: string | undefined
+    if (stagione) {
+      const season = await prisma.season.findFirst({
+        where: { organizationId: orgId, nome: stagione as string },
+      })
+      seasonId = season?.id
+    }
 
-    const items = await prisma.consent.findMany({ where, include: { athlete: true }, orderBy: { createdAt: 'desc' } })
-    res.json(items)
+    // Trova gli atleti dell'organizzazione filtrati per stagione/gruppo
+    const athleteWhere: any = { organizationId: orgId, isArchived: false }
+    if (seasonId) {
+      athleteWhere.groupSeasons = { some: { seasonId } }
+    }
+    if (athleteId) athleteWhere.id = athleteId as string
+    if (groupId) {
+      athleteWhere.groupSeasons = {
+        some: {
+          groupId: groupId as string,
+          ...(seasonId ? { seasonId } : {}),
+        },
+      }
+    }
+
+    const athletes = await prisma.athlete.findMany({
+      where: athleteWhere,
+      include: {
+        consents: true,
+        groupSeasons: {
+          where: seasonId ? { seasonId } : undefined,
+          include: { group: true },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
+      },
+      orderBy: [{ cognome: 'asc' }, { nome: 'asc' }],
+    })
+
+    // Trasforma in struttura aggregata per atleta
+    const rows = athletes.map(athlete => {
+      const gruppo = athlete.groupSeasons[0]?.group?.nome ?? ''
+
+      // Mappa tipo → stato
+      const consentMap: Record<string, string> = {}
+      for (const c of athlete.consents) {
+        consentMap[c.tipo] = c.accettato ? 'ACCETTATO' : 'RIFIUTATO'
+      }
+
+      // Defaulta tutti i tipi non presenti a IN_ATTESA
+      const DEFAULT_TYPES = [
+        'liberatoria_foto', 'privacy_gdpr', 'marketing', 'salute',
+        'codice_comportamento', 'policy_figc', 'mog', 'codice_condotta',
+      ]
+      for (const tipo of DEFAULT_TYPES) {
+        if (!(tipo in consentMap)) consentMap[tipo] = 'IN_ATTESA'
+      }
+
+      return {
+        id: athlete.id,
+        atleta_id: athlete.id,
+        atleta_nome: athlete.nome,
+        atleta_cognome: athlete.cognome,
+        gruppo,
+        gruppoId: athlete.groupSeasons[0]?.groupId ?? '',
+        ...consentMap,
+      }
+    })
+
+    res.json(rows)
   } catch (error) {
+    console.error(error)
     res.status(500).json({ error: 'Errore interno' })
   }
 })

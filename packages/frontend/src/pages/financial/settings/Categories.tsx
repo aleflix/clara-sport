@@ -6,8 +6,8 @@ import api from '../../../hooks/useApi'
 
 interface Category {
   id: string
-  nome: string
-  descrizione: string
+  name: string
+  description: string
 }
 
 export default function Categories() {
@@ -15,18 +15,18 @@ export default function Categories() {
   const [search, setSearch] = useState('')
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState<Category | null>(null)
-  const [form, setForm] = useState({ nome: '', descrizione: '' })
+  const [form, setForm] = useState({ name: '', description: '' })
 
   const { data: categories = [], isLoading } = useQuery({
     queryKey: ['categories'],
-    queryFn: () => api.get('/api/categories').then(r => r.data),
+    queryFn: () => api.get('/categories').then(r => r.data),
   })
 
   const saveMutation = useMutation({
     mutationFn: (data: typeof form) =>
       editing
-        ? api.put(`/api/categories/${editing.id}`, data)
-        : api.post('/api/categories', data),
+        ? api.put(`/categories/${editing.id}`, data)
+        : api.post('/categories', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] })
       toast.success(editing ? 'Categoria aggiornata' : 'Categoria creata')
@@ -36,7 +36,7 @@ export default function Categories() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/categories/${id}`),
+    mutationFn: (id: string) => api.delete(`/categories/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] })
       toast.success('Categoria eliminata')
@@ -46,13 +46,13 @@ export default function Categories() {
 
   const openCreate = () => {
     setEditing(null)
-    setForm({ nome: '', descrizione: '' })
+    setForm({ name: '', description: '' })
     setShowModal(true)
   }
 
   const openEdit = (c: Category) => {
     setEditing(c)
-    setForm({ nome: c.nome, descrizione: c.descrizione })
+    setForm({ name: c.name, description: c.description })
     setShowModal(true)
   }
 
@@ -67,21 +67,21 @@ export default function Categories() {
   }
 
   const filtered = categories.filter((c: Category) =>
-    c.nome.toLowerCase().includes(search.toLowerCase())
+    (c.name ?? '').toLowerCase().includes(search.toLowerCase())
   )
 
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Categorie</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 bg-[#204798] text-white px-4 py-2 rounded-lg hover:bg-[#1a3c82]">
           <Plus className="w-4 h-4" /> Nuova Categoria
         </button>
       </div>
 
       <div className="mb-4 relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-        <input type="text" placeholder="Cerca categorie..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+        <input type="text" placeholder="Cerca categorie..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#204798] focus:border-transparent" />
       </div>
 
       {isLoading ? (
@@ -101,11 +101,11 @@ export default function Categories() {
             <tbody className="divide-y divide-gray-200">
               {filtered.map((c: Category) => (
                 <tr key={c.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 text-sm font-medium text-gray-900">{c.nome}</td>
-                  <td className="px-6 py-4 text-sm text-gray-700">{c.descrizione}</td>
+                  <td className="px-6 py-4 text-sm font-medium text-gray-900">{c.name}</td>
+                  <td className="px-6 py-4 text-sm text-gray-700">{c.description}</td>
                   <td className="px-6 py-4 text-right space-x-2">
-                    <button onClick={() => openEdit(c)} className="text-blue-600 hover:text-blue-800"><Edit className="w-4 h-4 inline" /></button>
-                    <button onClick={() => { if (confirm('Eliminare questa categoria?')) deleteMutation.mutate(c.id) }} className="text-red-600 hover:text-red-800"><Trash2 className="w-4 h-4 inline" /></button>
+                    <button onClick={() => openEdit(c)} className="text-[#204798] hover:text-[#204798]"><Edit className="w-4 h-4 inline" /></button>
+                    <button onClick={() => { if (confirm('Eliminare questa categoria?')) deleteMutation.mutate(c.id) }} className="text-[#F5333F] hover:text-red-800"><Trash2 className="w-4 h-4 inline" /></button>
                   </td>
                 </tr>
               ))}
@@ -121,15 +121,15 @@ export default function Categories() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Nome</label>
-                <input type="text" required value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="text" required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Descrizione</label>
-                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={3} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} rows={3} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

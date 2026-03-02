@@ -30,14 +30,14 @@ export default function Federations() {
 
   const { data: federations = [], isLoading } = useQuery({
     queryKey: ['federations'],
-    queryFn: () => api.get<Federation[]>('/api/organizations/current/federations').then(r => r.data),
+    queryFn: () => api.get<Federation[]>('/organizations/federations').then(r => r.data),
   })
 
   const saveMutation = useMutation({
     mutationFn: (data: FederationForm) =>
       editing
-        ? api.put(`/api/organizations/current/federations/${editing.id}`, data)
-        : api.post('/api/organizations/current/federations', data),
+        ? api.put(`/organizations/federations/${editing.id}`, data)
+        : api.post('/organizations/federations', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['federations'] })
       toast.success(editing ? 'Federazione aggiornata' : 'Federazione aggiunta')
@@ -47,7 +47,7 @@ export default function Federations() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/organizations/current/federations/${id}`),
+    mutationFn: (id: string) => api.delete(`/organizations/federations/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['federations'] })
       toast.success('Federazione eliminata')
@@ -87,7 +87,7 @@ export default function Federations() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Federazioni</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
           <Plus className="h-4 w-4" /> Nuova Federazione
         </button>
       </div>
@@ -105,7 +105,7 @@ export default function Federations() {
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" />
+          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" />
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">
@@ -131,10 +131,10 @@ export default function Federations() {
                   <td className="px-6 py-4 text-sm text-gray-700">{fed.numeroAffiliazione}</td>
                   <td className="px-6 py-4 text-sm text-gray-700">{fed.stagione}</td>
                   <td className="px-6 py-4 text-right">
-                    <button onClick={() => openEdit(fed)} className="mr-2 text-gray-400 hover:text-blue-600">
+                    <button onClick={() => openEdit(fed)} className="mr-2 text-gray-400 hover:text-[#204798]">
                       <Pencil className="h-4 w-4" />
                     </button>
-                    <button onClick={() => { if (confirm(`Eliminare "${fed.nome}"?`)) deleteMutation.mutate(fed.id) }} className="text-gray-400 hover:text-red-600">
+                    <button onClick={() => { if (confirm(`Eliminare "${fed.nome}"?`)) deleteMutation.mutate(fed.id) }} className="text-gray-400 hover:text-[#F5333F]">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </td>
@@ -173,7 +173,7 @@ export default function Federations() {
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

@@ -35,11 +35,11 @@ export default function ForecastRevenues() {
 
   const { data: revenues = [], isLoading } = useQuery({
     queryKey: ['forecast-revenues', filterStato, dateFrom, dateTo],
-    queryFn: () => api.get<ForecastRevenue[]>(`/api/forecast-revenues?${queryParams.toString()}`).then(r => r.data),
+    queryFn: () => api.get<ForecastRevenue[]>(`/forecast-revenues?${queryParams.toString()}`).then(r => r.data),
   })
 
   const saveMutation = useMutation({
-    mutationFn: (data: typeof form) => api.post('/api/forecast-revenues', { ...data, tipo: 'ENTRATA' }),
+    mutationFn: (data: typeof form) => api.post('/forecast-revenues', { ...data, tipo: 'ENTRATA' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['forecast-revenues'] })
       toast.success('Previsione entrata creata')
@@ -69,7 +69,7 @@ export default function ForecastRevenues() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Previsione Entrate</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 bg-[#204798] text-white px-4 py-2 rounded-lg hover:bg-[#1a3c82]">
           <Plus className="w-4 h-4" /> Nuova Previsione
         </button>
       </div>
@@ -88,9 +88,9 @@ export default function ForecastRevenues() {
       <div className="flex gap-4 mb-4">
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input type="text" placeholder="Cerca per atleta..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+          <input type="text" placeholder="Cerca per atleta..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#204798] focus:border-transparent" />
         </div>
-        <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-2 px-4 py-2 border rounded-lg ${showFilters ? 'bg-blue-50 border-blue-300' : 'border-gray-300 hover:bg-gray-50'}`}>
+        <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-2 px-4 py-2 border rounded-lg ${showFilters ? 'bg-[#204798]/5 border-[#204798]/50' : 'border-gray-300 hover:bg-gray-50'}`}>
           <Filter className="w-4 h-4" /> Filtri
         </button>
       </div>
@@ -107,7 +107,7 @@ export default function ForecastRevenues() {
       )}
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-12 text-gray-500">Nessuna previsione di entrata trovata</div>
       ) : (
@@ -152,23 +152,23 @@ export default function ForecastRevenues() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Atleta / Descrizione</label>
-                <input type="text" required value={form.atletaNome} onChange={e => setForm({ ...form, atletaNome: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="text" required value={form.atletaNome} onChange={e => setForm({ ...form, atletaNome: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Importo</label>
-                <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Scadenza</label>
-                <input type="date" required value={form.scadenza} onChange={e => setForm({ ...form, scadenza: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="date" required value={form.scadenza} onChange={e => setForm({ ...form, scadenza: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Descrizione</label>
-                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

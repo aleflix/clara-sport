@@ -30,19 +30,19 @@ export default function InvoicesOutgoing() {
 
   const { data: invoices = [], isLoading } = useQuery({
     queryKey: ['invoices', 'ATTIVA'],
-    queryFn: () => api.get('/api/invoices?tipo=ATTIVA').then(r => r.data),
+    queryFn: () => api.get('/invoices?tipo=ATTIVA').then(r => r.data),
   })
 
   const { data: partners = [] } = useQuery<{ id: string; nome: string }[]>({
     queryKey: ['partners'],
-    queryFn: () => api.get('/api/partners').then(r => r.data),
+    queryFn: () => api.get('/partners').then(r => r.data),
   })
 
   const saveMutation = useMutation({
     mutationFn: (data: typeof form) =>
       editing
-        ? api.put(`/api/invoices/${editing.id}`, { ...data, tipo: 'ATTIVA' })
-        : api.post('/api/invoices', { ...data, tipo: 'ATTIVA' }),
+        ? api.put(`/invoices/${editing.id}`, { ...data, tipo: 'ATTIVA' })
+        : api.post('/invoices', { ...data, tipo: 'ATTIVA' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['invoices', 'ATTIVA'] })
       toast.success(editing ? 'Fattura aggiornata' : 'Fattura creata')
@@ -52,7 +52,7 @@ export default function InvoicesOutgoing() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/invoices/${id}`),
+    mutationFn: (id: string) => api.delete(`/invoices/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['invoices', 'ATTIVA'] })
       toast.success('Fattura eliminata')
@@ -92,7 +92,7 @@ export default function InvoicesOutgoing() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Fatture Attive</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 bg-[#204798] text-white px-4 py-2 rounded-lg hover:bg-[#1a3c82]">
           <Plus className="w-4 h-4" /> Nuova Fattura
         </button>
       </div>
@@ -100,7 +100,7 @@ export default function InvoicesOutgoing() {
       <div className="flex gap-4 mb-4">
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input type="text" placeholder="Cerca fatture..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+          <input type="text" placeholder="Cerca fatture..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#204798] focus:border-transparent" />
         </div>
         <select value={filterStato} onChange={e => setFilterStato(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2">
           <option value="">Tutti gli stati</option>
@@ -136,14 +136,14 @@ export default function InvoicesOutgoing() {
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                       inv.stato === 'Pagata' ? 'bg-green-100 text-green-800' :
                       inv.stato === 'Scaduta' ? 'bg-red-100 text-red-800' :
-                      inv.stato === 'Emessa' ? 'bg-blue-100 text-blue-800' :
+                      inv.stato === 'Emessa' ? 'bg-[#204798]/10 text-[#204798]' :
                       inv.stato === 'Annullata' ? 'bg-gray-100 text-gray-800' :
                       'bg-yellow-100 text-yellow-800'
                     }`}>{inv.stato}</span>
                   </td>
                   <td className="px-6 py-4 text-right space-x-2">
-                    <button onClick={() => openEdit(inv)} className="text-blue-600 hover:text-blue-800"><Edit className="w-4 h-4 inline" /></button>
-                    <button onClick={() => { if (confirm('Eliminare questa fattura?')) deleteMutation.mutate(inv.id) }} className="text-red-600 hover:text-red-800"><Trash2 className="w-4 h-4 inline" /></button>
+                    <button onClick={() => openEdit(inv)} className="text-[#204798] hover:text-[#204798]"><Edit className="w-4 h-4 inline" /></button>
+                    <button onClick={() => { if (confirm('Eliminare questa fattura?')) deleteMutation.mutate(inv.id) }} className="text-[#F5333F] hover:text-red-800"><Trash2 className="w-4 h-4 inline" /></button>
                   </td>
                 </tr>
               ))}
@@ -159,32 +159,32 @@ export default function InvoicesOutgoing() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Partner</label>
-                <select required value={form.partner} onChange={e => setForm({ ...form, partner: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                <select required value={form.partner} onChange={e => setForm({ ...form, partner: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]">
                   <option value="">Seleziona partner</option>
                   {partners.map((p: { id: string; nome: string }) => <option key={p.id} value={p.id}>{p.nome}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Importo (€)</label>
-                <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Data</label>
-                <input type="date" required value={form.data} onChange={e => setForm({ ...form, data: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="date" required value={form.data} onChange={e => setForm({ ...form, data: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Stato</label>
-                <select value={form.stato} onChange={e => setForm({ ...form, stato: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                <select value={form.stato} onChange={e => setForm({ ...form, stato: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]">
                   {STATI.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Descrizione</label>
-                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

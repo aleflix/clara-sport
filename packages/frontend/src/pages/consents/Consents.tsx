@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { Search, Filter, ChevronDown, Settings, X, Plus, Trash2 } from 'lucide-react'
@@ -11,6 +11,7 @@ interface ConsentRow {
   atleta_nome: string
   atleta_cognome: string
   gruppo: string
+  gruppoId: string
   liberatoria_foto: 'ACCETTATO' | 'RIFIUTATO' | 'IN_ATTESA'
   privacy_gdpr: 'ACCETTATO' | 'RIFIUTATO' | 'IN_ATTESA'
   marketing: 'ACCETTATO' | 'RIFIUTATO' | 'IN_ATTESA'
@@ -41,14 +42,25 @@ const DEFAULT_CONSENT_TYPES: { key: string; label: string }[] = [
   { key: 'codice_condotta', label: 'Codice di condotta' },
 ]
 
-const SEASONS = ['2025/2026', '2024/2025', '2023/2024']
-
 export default function Consents() {
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
   const [statoFilter, setStatoFilter] = useState('')
   const [gruppoFilter, setGruppoFilter] = useState('')
-  const [stagione, setStagione] = useState(SEASONS[0])
+  const [stagione, setStagione] = useState('')
+
+  const { data: seasons = [] } = useQuery({
+    queryKey: ['seasons'],
+    queryFn: () => api.get<{ id: string; nome: string; isCurrent: boolean }[]>('/seasons').then(r => r.data),
+  })
+
+  // Imposta la stagione corrente di default appena le stagioni sono caricate
+  useEffect(() => {
+    if (seasons.length > 0 && !stagione) {
+      const current = seasons.find(s => s.isCurrent) ?? seasons[0]
+      setStagione(current.nome)
+    }
+  }, [seasons])
   const [showFilters, setShowFilters] = useState(false)
   const [configModalOpen, setConfigModalOpen] = useState(false)
   const [configForm, setConfigForm] = useState({ nome: '', descrizione: '', obbligatorio: false })
@@ -56,17 +68,18 @@ export default function Consents() {
 
   const { data: consents = [], isLoading } = useQuery({
     queryKey: ['consents', stagione],
-    queryFn: () => api.get<ConsentRow[]>(`/api/consents?stagione=${stagione}`).then(r => r.data),
+    queryFn: () => api.get<ConsentRow[]>(`/consents?stagione=${stagione}`).then(r => r.data),
+    enabled: !!stagione,
   })
 
   const { data: groups = [] } = useQuery({
     queryKey: ['groups', stagione],
-    queryFn: () => api.get<{ id: string; nome: string }[]>(`/api/groups?stagione=${stagione}`).then(r => r.data),
+    queryFn: () => api.get<{ id: string; nome: string }[]>(`/groups?stagione=${stagione}`).then(r => r.data),
   })
 
   const { data: customTypes = [] } = useQuery({
     queryKey: ['consent-types'],
-    queryFn: () => api.get<ConsentType[]>('/api/consent-types').then(r => r.data),
+    queryFn: () => api.get<ConsentType[]>('/consent-types').then(r => r.data),
   })
 
   const allConsentTypes = useMemo(() => {
@@ -83,8 +96,8 @@ export default function Consents() {
   const saveTypeMutation = useMutation({
     mutationFn: (data: { nome: string; descrizione: string; obbligatorio: boolean }) =>
       editingType
-        ? api.put(`/api/consent-types/${editingType.id}`, data)
-        : api.post('/api/consent-types', data),
+        ? api.put(`/consent-types/${editingType.id}`, data)
+        : api.post('/consent-types', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['consent-types'] })
       toast.success(editingType ? 'Tipo consenso aggiornato' : 'Tipo consenso creato')
@@ -95,7 +108,7 @@ export default function Consents() {
   })
 
   const deleteTypeMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/consent-types/${id}`),
+    mutationFn: (id: string) => api.delete(`/consent-types/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['consent-types'] })
       toast.success('Tipo consenso eliminato')
@@ -109,7 +122,7 @@ export default function Consents() {
       const s = search.toLowerCase()
       result = result.filter(c => `${c.atleta_nome} ${c.atleta_cognome}`.toLowerCase().includes(s))
     }
-    if (gruppoFilter) result = result.filter(c => c.gruppo === gruppoFilter)
+    if (gruppoFilter) result = result.filter(c => c.gruppoId === gruppoFilter)
     if (statoFilter) {
       result = result.filter(c =>
         allConsentTypes.some(ct => c[ct.key] === statoFilter)
@@ -121,7 +134,7 @@ export default function Consents() {
   function consentIcon(stato: string) {
     const colors: Record<string, string> = {
       ACCETTATO: 'bg-green-500',
-      RIFIUTATO: 'bg-red-500',
+      RIFIUTATO: 'bg-[#F5333F]',
       IN_ATTESA: 'bg-yellow-400',
     }
     return <span className={clsx('inline-block h-3 w-3 rounded-full', colors[stato] || 'bg-gray-300')} title={stato?.replace(/_/g, ' ') || 'Non registrato'} />
@@ -146,7 +159,7 @@ export default function Consents() {
             <Settings className="h-4 w-4" /> Configura
           </button>
           <select value={stagione} onChange={e => setStagione(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm">
-            {SEASONS.map(s => <option key={s} value={s}>{s}</option>)}
+            {seasons.map(s => <option key={s.id} value={s.nome}>{s.nome}</option>)}
           </select>
         </div>
       </div>
@@ -178,12 +191,12 @@ export default function Consents() {
 
       <div className="flex items-center gap-6 text-xs text-gray-500">
         <div className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full bg-green-500" /> Accettato</div>
-        <div className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full bg-red-500" /> Rifiutato</div>
+        <div className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full bg-[#F5333F]" /> Rifiutato</div>
         <div className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full bg-yellow-400" /> In attesa</div>
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">Nessun consenso trovato</div>
       ) : (
@@ -230,11 +243,11 @@ export default function Consents() {
                     <div>
                       <p className="text-sm font-medium text-gray-900">{ct.label}</p>
                       <p className="text-xs text-gray-500">{ct.descrizione || '—'}</p>
-                      {ct.obbligatorio && <span className="text-xs text-red-600 font-medium">Obbligatorio</span>}
+                      {ct.obbligatorio && <span className="text-xs text-[#F5333F] font-medium">Obbligatorio</span>}
                     </div>
                     <div className="flex items-center gap-2">
-                      <button onClick={() => openEditType(ct)} className="text-gray-400 hover:text-blue-600 text-sm">Modifica</button>
-                      <button onClick={() => { if (confirm('Eliminare questo tipo?')) deleteTypeMutation.mutate(ct.id) }} className="text-gray-400 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                      <button onClick={() => openEditType(ct)} className="text-gray-400 hover:text-[#204798] text-sm">Modifica</button>
+                      <button onClick={() => { if (confirm('Eliminare questo tipo?')) deleteTypeMutation.mutate(ct.id) }} className="text-gray-400 hover:text-[#F5333F]"><Trash2 className="h-4 w-4" /></button>
                     </div>
                   </div>
                 ))
@@ -260,7 +273,7 @@ export default function Consents() {
                   {editingType && (
                     <button type="button" onClick={() => { setEditingType(null); setConfigForm({ nome: '', descrizione: '', obbligatorio: false }) }} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">Annulla</button>
                   )}
-                  <button type="submit" disabled={saveTypeMutation.isPending} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50">
+                  <button type="submit" disabled={saveTypeMutation.isPending} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82] disabled:opacity-50">
                     <Plus className="h-4 w-4" /> {editingType ? 'Aggiorna' : 'Aggiungi'}
                   </button>
                 </div>

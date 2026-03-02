@@ -41,20 +41,20 @@ export default function Partners() {
 
   const { data: partners = [], isLoading } = useQuery({
     queryKey: ['partners'],
-    queryFn: () => api.get('/api/partners').then(r => r.data),
+    queryFn: () => api.get('/partners').then(r => r.data),
   })
 
   const { data: movements = [], isLoading: movementsLoading } = useQuery({
     queryKey: ['partner-movements', selectedPartner?.id],
-    queryFn: () => api.get<Movement[]>(`/api/partners/${selectedPartner!.id}/movements`).then(r => r.data),
+    queryFn: () => api.get<Movement[]>(`/partners/${selectedPartner!.id}/movements`).then(r => r.data),
     enabled: !!selectedPartner && tab === 'movimenti',
   })
 
   const saveMutation = useMutation({
     mutationFn: (data: typeof form) =>
       editing
-        ? api.put(`/api/partners/${editing.id}`, data)
-        : api.post('/api/partners', data),
+        ? api.put(`/partners/${editing.id}`, data)
+        : api.post('/partners', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['partners'] })
       toast.success(editing ? 'Partner aggiornato' : 'Partner creato')
@@ -64,7 +64,7 @@ export default function Partners() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/partners/${id}`),
+    mutationFn: (id: string) => api.delete(`/partners/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['partners'] })
       toast.success('Partner eliminato')
@@ -130,10 +130,10 @@ export default function Partners() {
         </div>
 
         <div className="flex items-center gap-1 rounded-lg border border-gray-300 p-1 w-fit mb-6">
-          <button onClick={() => setTab('dettagli')} className={`rounded-md px-4 py-1.5 text-sm ${tab === 'dettagli' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}`}>
+          <button onClick={() => setTab('dettagli')} className={`rounded-md px-4 py-1.5 text-sm ${tab === 'dettagli' ? 'bg-[#204798] text-white' : 'hover:bg-gray-100'}`}>
             Dettagli
           </button>
-          <button onClick={() => setTab('movimenti')} className={`rounded-md px-4 py-1.5 text-sm ${tab === 'movimenti' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}`}>
+          <button onClick={() => setTab('movimenti')} className={`rounded-md px-4 py-1.5 text-sm ${tab === 'movimenti' ? 'bg-[#204798] text-white' : 'hover:bg-gray-100'}`}>
             Movimenti
           </button>
         </div>
@@ -166,7 +166,7 @@ export default function Partners() {
         ) : (
           <div>
             {movementsLoading ? (
-              <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+              <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
             ) : movements.length === 0 ? (
               <div className="text-center py-12 text-gray-500">Nessun movimento trovato per questo partner</div>
             ) : (
@@ -186,7 +186,7 @@ export default function Partners() {
                       <tr key={m.id} className="hover:bg-gray-50">
                         <td className="px-6 py-4 text-sm text-gray-700">{new Date(m.data).toLocaleDateString('it-IT')}</td>
                         <td className="px-6 py-4 text-sm font-medium text-gray-900">{m.descrizione}</td>
-                        <td className={`px-6 py-4 text-sm font-medium ${m.tipo === 'ENTRATA' ? 'text-green-700' : 'text-red-700'}`}>
+                        <td className={`px-6 py-4 text-sm font-medium ${m.tipo === 'ENTRATA' ? 'text-green-700' : 'text-[#F5333F]'}`}>
                           {m.tipo === 'ENTRATA' ? '+' : '-'}{formatCurrency(m.importo)}
                         </td>
                         <td className="px-6 py-4 text-sm">
@@ -216,38 +216,38 @@ export default function Partners() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="col-span-2">
                     <label className="block text-sm font-medium text-gray-700 mb-1">Nome</label>
-                    <input type="text" required value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                    <input type="text" required value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">P.IVA</label>
-                    <input type="text" value={form.partitaIva} onChange={e => setForm({ ...form, partitaIva: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                    <input type="text" value={form.partitaIva} onChange={e => setForm({ ...form, partitaIva: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Codice Fiscale</label>
-                    <input type="text" value={form.codiceFiscale} onChange={e => setForm({ ...form, codiceFiscale: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                    <input type="text" value={form.codiceFiscale} onChange={e => setForm({ ...form, codiceFiscale: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                   </div>
                   <div className="col-span-2">
                     <label className="block text-sm font-medium text-gray-700 mb-1">IBAN</label>
-                    <input type="text" value={form.iban} onChange={e => setForm({ ...form, iban: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                    <input type="text" value={form.iban} onChange={e => setForm({ ...form, iban: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                    <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                    <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Telefono</label>
-                    <input type="text" value={form.telefono} onChange={e => setForm({ ...form, telefono: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                    <input type="text" value={form.telefono} onChange={e => setForm({ ...form, telefono: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
-                    <select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                    <select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]">
                       {TIPO_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
                     </select>
                   </div>
                 </div>
                 <div className="flex justify-end gap-3 pt-2">
                   <button type="button" onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Annulla</button>
-                  <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                  <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50">
                     {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                   </button>
                 </div>
@@ -263,7 +263,7 @@ export default function Partners() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Partner</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 bg-[#204798] text-white px-4 py-2 rounded-lg hover:bg-[#1a3c82]">
           <Plus className="w-4 h-4" /> Nuovo Partner
         </button>
       </div>
@@ -276,17 +276,17 @@ export default function Partners() {
             placeholder="Cerca per nome o email..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#204798] focus:border-transparent"
           />
         </div>
-        <select value={filterTipo} onChange={e => setFilterTipo(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+        <select value={filterTipo} onChange={e => setFilterTipo(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]">
           <option value="">Tutti i tipi</option>
           {TIPO_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
         </select>
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-12 text-gray-500">Nessun partner trovato</div>
       ) : (
@@ -305,7 +305,7 @@ export default function Partners() {
             <tbody className="divide-y divide-gray-200">
               {filtered.map((p: Partner) => (
                 <tr key={p.id} className="hover:bg-gray-50 cursor-pointer" onClick={() => openPartnerDetail(p)}>
-                  <td className="px-6 py-4 text-sm font-medium text-blue-600 hover:text-blue-800">{p.nome}</td>
+                  <td className="px-6 py-4 text-sm font-medium text-[#204798] hover:text-[#204798]">{p.nome}</td>
                   <td className="px-6 py-4 text-sm text-gray-700">{p.partitaIva}</td>
                   <td className="px-6 py-4 text-sm text-gray-700">{p.email}</td>
                   <td className="px-6 py-4 text-sm text-gray-700">{p.telefono}</td>
@@ -317,8 +317,8 @@ export default function Partners() {
                     }`}>{p.tipo}</span>
                   </td>
                   <td className="px-6 py-4 text-right space-x-2" onClick={e => e.stopPropagation()}>
-                    <button onClick={() => openEdit(p)} className="text-blue-600 hover:text-blue-800"><Edit className="w-4 h-4 inline" /></button>
-                    <button onClick={() => { if (confirm('Eliminare questo partner?')) deleteMutation.mutate(p.id) }} className="text-red-600 hover:text-red-800"><Trash2 className="w-4 h-4 inline" /></button>
+                    <button onClick={() => openEdit(p)} className="text-[#204798] hover:text-[#204798]"><Edit className="w-4 h-4 inline" /></button>
+                    <button onClick={() => { if (confirm('Eliminare questo partner?')) deleteMutation.mutate(p.id) }} className="text-[#F5333F] hover:text-red-800"><Trash2 className="w-4 h-4 inline" /></button>
                   </td>
                 </tr>
               ))}
@@ -335,38 +335,38 @@ export default function Partners() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Nome</label>
-                  <input type="text" required value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                  <input type="text" required value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">P.IVA</label>
-                  <input type="text" value={form.partitaIva} onChange={e => setForm({ ...form, partitaIva: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                  <input type="text" value={form.partitaIva} onChange={e => setForm({ ...form, partitaIva: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Codice Fiscale</label>
-                  <input type="text" value={form.codiceFiscale} onChange={e => setForm({ ...form, codiceFiscale: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                  <input type="text" value={form.codiceFiscale} onChange={e => setForm({ ...form, codiceFiscale: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                 </div>
                 <div className="col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">IBAN</label>
-                  <input type="text" value={form.iban} onChange={e => setForm({ ...form, iban: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                  <input type="text" value={form.iban} onChange={e => setForm({ ...form, iban: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                  <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                  <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Telefono</label>
-                  <input type="text" value={form.telefono} onChange={e => setForm({ ...form, telefono: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                  <input type="text" value={form.telefono} onChange={e => setForm({ ...form, telefono: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
-                  <select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                  <select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]">
                     {TIPO_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
                   </select>
                 </div>
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

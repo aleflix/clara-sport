@@ -59,7 +59,7 @@ export default function Balance() {
 
   const { data, isLoading } = useQuery<BalanceData>({
     queryKey: ['balance', dateFrom, dateTo],
-    queryFn: () => api.get(`/api/reports/balance?dataFrom=${dateFrom}&dataTo=${dateTo}`).then(r => r.data),
+    queryFn: () => api.get(`/reports/balance?dataFrom=${dateFrom}&dataTo=${dateTo}`).then(r => r.data),
   })
 
   return (
@@ -80,7 +80,7 @@ export default function Balance() {
             <select
               value={selectedSeason}
               onChange={e => handleSeasonChange(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#204798]"
             >
               {STAGIONI.map(s => <option key={s.label} value={s.label}>{s.label}</option>)}
             </select>
@@ -88,11 +88,11 @@ export default function Balance() {
             <>
               <div className="flex items-center gap-2">
                 <label className="text-sm text-gray-600">Da:</label>
-                <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" />
+                <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div className="flex items-center gap-2">
                 <label className="text-sm text-gray-600">A:</label>
-                <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" />
+                <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#204798]" />
               </div>
             </>
           )}
@@ -100,7 +100,7 @@ export default function Balance() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : !data ? (
         <div className="text-center py-12 text-gray-500">Nessun dato disponibile</div>
       ) : (
@@ -111,11 +111,11 @@ export default function Balance() {
               <div className="text-2xl font-bold text-green-700">{formatCurrency(data.totaleIncassato)}</div>
             </div>
             <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-              <div className="text-sm text-red-600 font-medium">Totale Pagato</div>
-              <div className="text-2xl font-bold text-red-700">{formatCurrency(data.totalePagato)}</div>
+              <div className="text-sm text-[#F5333F] font-medium">Totale Pagato</div>
+              <div className="text-2xl font-bold text-[#F5333F]">{formatCurrency(data.totalePagato)}</div>
             </div>
-            <div className={`border rounded-lg p-4 ${data.bilancio >= 0 ? 'bg-blue-50 border-blue-200' : 'bg-orange-50 border-orange-200'}`}>
-              <div className={`text-sm font-medium ${data.bilancio >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>Bilancio</div>
+            <div className={`border rounded-lg p-4 ${data.bilancio >= 0 ? 'bg-[#204798]/5 border-blue-200' : 'bg-orange-50 border-orange-200'}`}>
+              <div className={`text-sm font-medium ${data.bilancio >= 0 ? 'text-[#204798]' : 'text-orange-600'}`}>Bilancio</div>
               <div className={`text-2xl font-bold ${data.bilancio >= 0 ? 'text-blue-700' : 'text-orange-700'}`}>{formatCurrency(data.bilancio)}</div>
             </div>
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
@@ -169,7 +169,7 @@ export default function Balance() {
                 {data.entratePerCausale.length > DEFAULT_ITEMS_SHOWN && (
                   <button
                     onClick={() => setShowAllEntrate(!showAllEntrate)}
-                    className="mt-3 flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800"
+                    className="mt-3 flex items-center gap-1 text-sm text-[#204798] hover:text-[#204798]"
                   >
                     {showAllEntrate ? <><ChevronUp className="w-4 h-4" /> Mostra meno</> : <><ChevronDown className="w-4 h-4" /> Vedi tutte ({data.entratePerCausale.length})</>}
                   </button>
@@ -204,7 +204,7 @@ export default function Balance() {
                 {data.uscitePerCausale.length > DEFAULT_ITEMS_SHOWN && (
                   <button
                     onClick={() => setShowAllUscite(!showAllUscite)}
-                    className="mt-3 flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800"
+                    className="mt-3 flex items-center gap-1 text-sm text-[#204798] hover:text-[#204798]"
                   >
                     {showAllUscite ? <><ChevronUp className="w-4 h-4" /> Mostra meno</> : <><ChevronDown className="w-4 h-4" /> Vedi tutte ({data.uscitePerCausale.length})</>}
                   </button>

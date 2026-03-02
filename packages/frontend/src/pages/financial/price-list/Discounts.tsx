@@ -24,14 +24,14 @@ export default function Discounts() {
 
   const { data: discounts = [], isLoading } = useQuery({
     queryKey: ['price-list', 'SCONTO'],
-    queryFn: () => api.get('/api/price-list?tipo=SCONTO').then(r => r.data),
+    queryFn: () => api.get('/price-list?tipo=SCONTO').then(r => r.data),
   })
 
   const saveMutation = useMutation({
     mutationFn: (data: typeof form) =>
       editing
-        ? api.put(`/api/price-list/${editing.id}`, { ...data, tipo: 'SCONTO' })
-        : api.post('/api/price-list', { ...data, tipo: 'SCONTO' }),
+        ? api.put(`/price-list/${editing.id}`, { ...data, tipo: 'SCONTO' })
+        : api.post('/price-list', { ...data, tipo: 'SCONTO' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['price-list', 'SCONTO'] })
       toast.success(editing ? 'Sconto aggiornato' : 'Sconto creato')
@@ -41,7 +41,7 @@ export default function Discounts() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/price-list/${id}`),
+    mutationFn: (id: string) => api.delete(`/price-list/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['price-list', 'SCONTO'] })
       toast.success('Sconto eliminato')
@@ -85,7 +85,7 @@ export default function Discounts() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Sconti</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 bg-[#204798] text-white px-4 py-2 rounded-lg hover:bg-[#1a3c82]">
           <Plus className="w-4 h-4" /> Nuovo Sconto
         </button>
       </div>
@@ -97,7 +97,7 @@ export default function Discounts() {
           placeholder="Cerca sconti..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#204798] focus:border-transparent"
         />
       </div>
 
@@ -125,8 +125,8 @@ export default function Discounts() {
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-700 max-w-xs truncate">{d.descrizione}</td>
                   <td className="px-6 py-4 text-right space-x-2">
-                    <button onClick={() => openEdit(d)} className="text-blue-600 hover:text-blue-800"><Edit className="w-4 h-4 inline" /></button>
-                    <button onClick={() => { if (confirm('Eliminare questo sconto?')) deleteMutation.mutate(d.id) }} className="text-red-600 hover:text-red-800"><Trash2 className="w-4 h-4 inline" /></button>
+                    <button onClick={() => openEdit(d)} className="text-[#204798] hover:text-[#204798]"><Edit className="w-4 h-4 inline" /></button>
+                    <button onClick={() => { if (confirm('Eliminare questo sconto?')) deleteMutation.mutate(d.id) }} className="text-[#F5333F] hover:text-red-800"><Trash2 className="w-4 h-4 inline" /></button>
                   </td>
                 </tr>
               ))}
@@ -142,11 +142,11 @@ export default function Discounts() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Nome</label>
-                <input type="text" required value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="text" required value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Tipo Sconto</label>
-                <select value={form.tipoSconto} onChange={e => setForm({ ...form, tipoSconto: e.target.value as 'importo' | 'percentuale' })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                <select value={form.tipoSconto} onChange={e => setForm({ ...form, tipoSconto: e.target.value as 'importo' | 'percentuale' })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]">
                   <option value="importo">Importo fisso</option>
                   <option value="percentuale">Percentuale</option>
                 </select>
@@ -154,21 +154,21 @@ export default function Discounts() {
               {form.tipoSconto === 'importo' ? (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Importo (€)</label>
-                  <input type="number" step="0.01" value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                  <input type="number" step="0.01" value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                 </div>
               ) : (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Percentuale (%)</label>
-                  <input type="number" step="0.1" min="0" max="100" value={form.percentuale} onChange={e => setForm({ ...form, percentuale: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                  <input type="number" step="0.1" min="0" max="100" value={form.percentuale} onChange={e => setForm({ ...form, percentuale: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                 </div>
               )}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Descrizione</label>
-                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={3} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={3} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

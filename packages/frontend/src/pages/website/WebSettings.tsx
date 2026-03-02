@@ -26,7 +26,7 @@ export default function WebSettings() {
 
   const { data: orgData, isLoading } = useQuery({
     queryKey: ['organization-me'],
-    queryFn: () => api.get('/api/organizations/me').then(r => r.data),
+    queryFn: () => api.get('/organizations/me').then(r => r.data),
   })
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function WebSettings() {
 
   const saveMutation = useMutation({
     mutationFn: (data: WebSettingsData) =>
-      api.put('/api/organizations/me', { webSettings: data }),
+      api.put('/organizations/me', { webSettings: data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['organization-me'] })
       toast.success('Impostazioni salvate')
@@ -71,7 +71,7 @@ export default function WebSettings() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6 rounded-lg border border-gray-200 bg-white p-6">
           <div>
@@ -119,7 +119,7 @@ export default function WebSettings() {
           </div>
 
           <div className="flex justify-end">
-            <button type="submit" disabled={saveMutation.isPending} className="flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50">
+            <button type="submit" disabled={saveMutation.isPending} className="flex items-center gap-2 rounded-lg bg-[#204798] px-6 py-2 text-sm text-white hover:bg-[#1a3c82] disabled:opacity-50">
               <Save className="h-4 w-4" /> {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
             </button>
           </div>

@@ -26,14 +26,14 @@ export default function Compensations() {
 
   const { data: compensations = [], isLoading } = useQuery({
     queryKey: ['compensations'],
-    queryFn: () => api.get('/api/compensations').then(r => r.data),
+    queryFn: () => api.get('/compensations').then(r => r.data),
   })
 
   const saveMutation = useMutation({
     mutationFn: (data: typeof form) =>
       editing
-        ? api.put(`/api/compensations/${editing.id}`, data)
-        : api.post('/api/compensations', data),
+        ? api.put(`/compensations/${editing.id}`, data)
+        : api.post('/compensations', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compensations'] })
       toast.success(editing ? 'Compenso aggiornato' : 'Compenso creato')
@@ -43,7 +43,7 @@ export default function Compensations() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/compensations/${id}`),
+    mutationFn: (id: string) => api.delete(`/compensations/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compensations'] })
       toast.success('Compenso eliminato')
@@ -75,7 +75,7 @@ export default function Compensations() {
 
   const handleDownload = async (id: string) => {
     try {
-      const res = await api.get(`/api/compensations/${id}/download`, { responseType: 'blob' })
+      const res = await api.get(`/compensations/${id}/download`, { responseType: 'blob' })
       const url = window.URL.createObjectURL(new Blob([res.data]))
       const link = document.createElement('a')
       link.href = url
@@ -96,18 +96,18 @@ export default function Compensations() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Compensi Sportivi</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 bg-[#204798] text-white px-4 py-2 rounded-lg hover:bg-[#1a3c82]">
           <Plus className="w-4 h-4" /> Nuovo Compenso
         </button>
       </div>
 
       <div className="mb-4 relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-        <input type="text" placeholder="Cerca per collaboratore..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+        <input type="text" placeholder="Cerca per collaboratore..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#204798] focus:border-transparent" />
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-12 text-gray-500">Nessun compenso trovato</div>
       ) : (
@@ -136,9 +136,9 @@ export default function Compensations() {
                     }`}>{c.stato}</span>
                   </td>
                   <td className="px-6 py-4 text-right space-x-1">
-                    <button onClick={() => openEdit(c)} className="text-gray-400 hover:text-blue-600" title="Modifica"><Pencil className="w-4 h-4 inline" /></button>
-                    <button onClick={() => handleDownload(c.id)} className="text-gray-400 hover:text-blue-600" title="Scarica PDF"><Download className="w-4 h-4 inline" /></button>
-                    <button onClick={() => { if (confirm('Eliminare questo compenso?')) deleteMutation.mutate(c.id) }} className="text-gray-400 hover:text-red-600" title="Elimina"><Trash2 className="w-4 h-4 inline" /></button>
+                    <button onClick={() => openEdit(c)} className="text-gray-400 hover:text-[#204798]" title="Modifica"><Pencil className="w-4 h-4 inline" /></button>
+                    <button onClick={() => handleDownload(c.id)} className="text-gray-400 hover:text-[#204798]" title="Scarica PDF"><Download className="w-4 h-4 inline" /></button>
+                    <button onClick={() => { if (confirm('Eliminare questo compenso?')) deleteMutation.mutate(c.id) }} className="text-gray-400 hover:text-[#F5333F]" title="Elimina"><Trash2 className="w-4 h-4 inline" /></button>
                   </td>
                 </tr>
               ))}
@@ -157,27 +157,27 @@ export default function Compensations() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Collaboratore</label>
-                <input type="text" required value={form.collaboratore} onChange={e => setForm({ ...form, collaboratore: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="text" required value={form.collaboratore} onChange={e => setForm({ ...form, collaboratore: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Importo</label>
-                <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Periodo</label>
-                <input type="text" placeholder="es. Gennaio 2026" value={form.periodo} onChange={e => setForm({ ...form, periodo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="text" placeholder="es. Gennaio 2026" value={form.periodo} onChange={e => setForm({ ...form, periodo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Data</label>
-                <input type="date" required value={form.data} onChange={e => setForm({ ...form, data: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="date" required value={form.data} onChange={e => setForm({ ...form, data: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Descrizione</label>
-                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

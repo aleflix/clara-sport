@@ -53,34 +53,34 @@ export default function Technical() {
 
   const { data: staff = [], isLoading } = useQuery({
     queryKey: ['staff-technical', stagione],
-    queryFn: () => api.get<StaffMember[]>(`/api/staff?ruolo=${ROLES.join(',')}&stagione=${stagione}`).then(r => r.data),
+    queryFn: () => api.get<StaffMember[]>(`/staff?ruolo=${ROLES.join(',')}&stagione=${stagione}`).then(r => r.data),
   })
 
   const { data: groups = [] } = useQuery({
     queryKey: ['groups', stagione],
-    queryFn: () => api.get<{ id: string; nome: string }[]>(`/api/groups?stagione=${stagione}`).then(r => r.data),
+    queryFn: () => api.get<{ id: string; nome: string }[]>(`/groups?stagione=${stagione}`).then(r => r.data),
   })
 
   const createMutation = useMutation({
-    mutationFn: (data: StaffForm) => api.post('/api/staff', data),
+    mutationFn: (data: StaffForm) => api.post('/staff', data),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['staff-technical'] }); toast.success('Tecnico aggiunto'); closeModal() },
     onError: () => toast.error('Errore nella creazione'),
   })
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: StaffForm }) => api.put(`/api/staff/${id}`, data),
+    mutationFn: ({ id, data }: { id: string; data: StaffForm }) => api.put(`/staff/${id}`, data),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['staff-technical'] }); toast.success('Tecnico aggiornato'); closeModal() },
     onError: () => toast.error('Errore nell\'aggiornamento'),
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/staff/${id}`),
+    mutationFn: (id: string) => api.delete(`/staff/${id}`),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['staff-technical'] }); toast.success('Tecnico rimosso') },
     onError: () => toast.error('Errore nell\'eliminazione'),
   })
 
   const inviteAppMutation = useMutation({
-    mutationFn: (staffId: string) => api.post('/api/auth/invite-app', { staffId }),
+    mutationFn: (staffId: string) => api.post('/auth/invite-app', { staffId }),
     onSuccess: () => { toast.success('Credenziali app inviate con successo'); setAppCredentialsModal(null) },
     onError: () => toast.error('Errore nell\'invio delle credenziali'),
   })
@@ -131,7 +131,7 @@ export default function Technical() {
           <select value={stagione} onChange={e => setStagione(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm">
             {SEASONS.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
-          <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+          <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
             <Plus className="h-4 w-4" /> Aggiungi Tecnico
           </button>
         </div>
@@ -153,7 +153,7 @@ export default function Technical() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">Nessun tecnico trovato</div>
       ) : (
@@ -185,8 +185,8 @@ export default function Technical() {
                     <td className="px-6 py-4 text-sm text-gray-600">{m.email || '-'}</td>
                     <td className="px-6 py-4 text-right">
                       <button onClick={() => setAppCredentialsModal(m)} className="mr-2 text-gray-400 hover:text-green-600" title="Credenziali App"><Smartphone className="h-4 w-4" /></button>
-                      <button onClick={() => openEdit(m)} className="mr-2 text-gray-400 hover:text-blue-600"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => handleDelete(m)} className="text-gray-400 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                      <button onClick={() => openEdit(m)} className="mr-2 text-gray-400 hover:text-[#204798]"><Pencil className="h-4 w-4" /></button>
+                      <button onClick={() => handleDelete(m)} className="text-gray-400 hover:text-[#F5333F]"><Trash2 className="h-4 w-4" /></button>
                     </td>
                   </tr>
                 )
@@ -221,7 +221,7 @@ export default function Technical() {
                           type="checkbox"
                           checked={form.gruppiIds.includes(g.id)}
                           onChange={() => toggleGroup(g.id)}
-                          className="rounded border-gray-300 text-blue-600"
+                          className="rounded border-gray-300 text-[#204798]"
                         />
                         {g.nome}
                       </label>
@@ -233,7 +233,7 @@ export default function Technical() {
               <div><label className="mb-1 block text-sm font-medium text-gray-700">Telefono</label><input value={form.telefono} onChange={e => setForm(f => ({ ...f, telefono: e.target.value }))} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" /></div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">Annulla</button>
-                <button type="submit" className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">{editing ? 'Salva' : 'Aggiungi'}</button>
+                <button type="submit" className="rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">{editing ? 'Salva' : 'Aggiungi'}</button>
               </div>
             </form>
           </div>

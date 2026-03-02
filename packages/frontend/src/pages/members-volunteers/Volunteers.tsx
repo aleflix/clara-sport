@@ -30,12 +30,12 @@ export default function Volunteers() {
 
   const { data: volunteers = [], isLoading } = useQuery({
     queryKey: ['volunteers'],
-    queryFn: () => api.get<Volunteer[]>('/api/volunteers').then(r => r.data),
+    queryFn: () => api.get<Volunteer[]>('/volunteers').then(r => r.data),
   })
 
   const saveMutation = useMutation({
     mutationFn: (data: VolunteerForm) =>
-      editing ? api.put(`/api/volunteers/${editing.id}`, data) : api.post('/api/volunteers', data),
+      editing ? api.put(`/volunteers/${editing.id}`, data) : api.post('/volunteers', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['volunteers'] })
       toast.success(editing ? 'Volontario aggiornato' : 'Volontario aggiunto')
@@ -45,7 +45,7 @@ export default function Volunteers() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/volunteers/${id}`),
+    mutationFn: (id: string) => api.delete(`/volunteers/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['volunteers'] })
       toast.success('Volontario eliminato')
@@ -81,7 +81,7 @@ export default function Volunteers() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Volontari</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
           <Plus className="h-4 w-4" /> Nuovo Volontario
         </button>
       </div>
@@ -92,7 +92,7 @@ export default function Volunteers() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">Nessun volontario trovato</div>
       ) : (
@@ -117,8 +117,8 @@ export default function Volunteers() {
                   <td className="px-6 py-4 text-sm text-gray-700">{v.attivita}</td>
                   <td className="px-6 py-4 text-right text-sm text-gray-700">{v.oreSvolte}</td>
                   <td className="px-6 py-4 text-right">
-                    <button onClick={() => openEdit(v)} className="mr-2 text-gray-400 hover:text-blue-600"><Pencil className="h-4 w-4" /></button>
-                    <button onClick={() => { if (confirm(`Eliminare "${v.cognome} ${v.nome}"?`)) deleteMutation.mutate(v.id) }} className="text-gray-400 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                    <button onClick={() => openEdit(v)} className="mr-2 text-gray-400 hover:text-[#204798]"><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => { if (confirm(`Eliminare "${v.cognome} ${v.nome}"?`)) deleteMutation.mutate(v.id) }} className="text-gray-400 hover:text-[#F5333F]"><Trash2 className="h-4 w-4" /></button>
                   </td>
                 </tr>
               ))}
@@ -157,7 +157,7 @@ export default function Volunteers() {
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

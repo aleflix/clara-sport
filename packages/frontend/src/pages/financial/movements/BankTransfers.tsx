@@ -26,16 +26,16 @@ export default function BankTransfers() {
 
   const { data: transfers = [], isLoading } = useQuery({
     queryKey: ['bank-transfers'],
-    queryFn: () => api.get<BankTransfer[]>('/api/bank-transfers').then(r => r.data),
+    queryFn: () => api.get<BankTransfer[]>('/bank-transfers').then(r => r.data),
   })
 
   const { data: wallets = [] } = useQuery<{ id: string; nome: string }[]>({
     queryKey: ['wallets'],
-    queryFn: () => api.get('/api/wallets').then(r => r.data),
+    queryFn: () => api.get('/wallets').then(r => r.data),
   })
 
   const saveMutation = useMutation({
-    mutationFn: (data: typeof form) => api.post('/api/bank-transfers', data),
+    mutationFn: (data: typeof form) => api.post('/bank-transfers', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bank-transfers'] })
       queryClient.invalidateQueries({ queryKey: ['wallets'] })
@@ -46,7 +46,7 @@ export default function BankTransfers() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/bank-transfers/${id}`),
+    mutationFn: (id: string) => api.delete(`/bank-transfers/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bank-transfers'] })
       queryClient.invalidateQueries({ queryKey: ['wallets'] })
@@ -78,18 +78,18 @@ export default function BankTransfers() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Giroconti</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 bg-[#204798] text-white px-4 py-2 rounded-lg hover:bg-[#1a3c82]">
           <Plus className="w-4 h-4" /> Nuovo Giroconto
         </button>
       </div>
 
       <div className="mb-4 relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-        <input type="text" placeholder="Cerca giroconti..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+        <input type="text" placeholder="Cerca giroconti..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#204798] focus:border-transparent" />
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-12 text-gray-500">Nessun giroconto trovato</div>
       ) : (
@@ -114,7 +114,7 @@ export default function BankTransfers() {
                   <td className="px-6 py-4 text-sm font-medium text-blue-700">{formatCurrency(t.importo)}</td>
                   <td className="px-6 py-4 text-sm text-gray-700">{t.note}</td>
                   <td className="px-6 py-4 text-right">
-                    <button onClick={() => { if (confirm('Eliminare questo giroconto?')) deleteMutation.mutate(t.id) }} className="text-gray-400 hover:text-red-600" title="Elimina">
+                    <button onClick={() => { if (confirm('Eliminare questo giroconto?')) deleteMutation.mutate(t.id) }} className="text-gray-400 hover:text-[#F5333F]" title="Elimina">
                       <Trash2 className="w-4 h-4 inline" />
                     </button>
                   </td>
@@ -135,33 +135,33 @@ export default function BankTransfers() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Da Wallet</label>
-                <select required value={form.fromWallet} onChange={e => setForm({ ...form, fromWallet: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                <select required value={form.fromWallet} onChange={e => setForm({ ...form, fromWallet: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]">
                   <option value="">Seleziona wallet</option>
                   {wallets.map((w: { id: string; nome: string }) => <option key={w.id} value={w.id}>{w.nome}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">A Wallet</label>
-                <select required value={form.toWallet} onChange={e => setForm({ ...form, toWallet: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                <select required value={form.toWallet} onChange={e => setForm({ ...form, toWallet: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]">
                   <option value="">Seleziona wallet</option>
                   {wallets.map((w: { id: string; nome: string }) => <option key={w.id} value={w.id}>{w.nome}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Importo</label>
-                <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Data</label>
-                <input type="date" required value={form.data} onChange={e => setForm({ ...form, data: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="date" required value={form.data} onChange={e => setForm({ ...form, data: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Note</label>
-                <textarea value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <textarea value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

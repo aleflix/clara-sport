@@ -9,7 +9,14 @@ const PORT = process.env.PORT || 3001
 
 // Middleware
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    // Permetti richieste senza origine (come app mobile o curl) o che corrispondono a l45.ai
+    if (!origin || origin.includes('l45.ai') || origin.includes('localhost')) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true,
 }))
 app.use(express.json({ limit: '10mb' }))
@@ -46,6 +53,7 @@ import bankTransfersRouter from './routes/bankTransfers'
 import reasonsRouter from './routes/reasons'
 import categoriesRouter from './routes/categories'
 import compensationsRouter from './routes/compensations'
+import consentTypesRouter from './routes/consentTypes'
 
 app.use('/api/auth', authRouter)
 app.use('/api/organizations', organizationsRouter)
@@ -77,6 +85,7 @@ app.use('/api/bank-transfers', bankTransfersRouter)
 app.use('/api/reasons', reasonsRouter)
 app.use('/api/categories', categoriesRouter)
 app.use('/api/compensations', compensationsRouter)
+app.use('/api/consent-types', consentTypesRouter)
 
 // Health check
 app.get('/api/health', (_req, res) => {

@@ -48,11 +48,25 @@ router.post('/', verifyToken, async (req: AuthRequest, res: Response) => {
 
 router.post('/generate', verifyToken, async (req: AuthRequest, res: Response) => {
   try {
-    const { templateId, athleteId, staffId, nome, categoria } = req.body
-    const item = await prisma.document.create({
-      data: { templateId, athleteId, staffId, nome: nome || 'Documento generato', categoria },
-    })
-    res.status(201).json(item)
+    const { templateId, athleteIds, nome, categoria, note } = req.body
+    const ids: string[] = Array.isArray(athleteIds) ? athleteIds : (athleteIds ? [athleteIds] : [])
+
+    if (ids.length === 0) {
+      const item = await prisma.document.create({
+        data: { templateId, nome: nome || 'Documento generato', categoria },
+      })
+      return res.status(201).json([item])
+    }
+
+    const items = await prisma.$transaction(
+      ids.map((athleteId: string) =>
+        prisma.document.create({
+          data: { templateId, athleteId, nome: nome || 'Documento generato', categoria },
+          include: { athlete: true },
+        })
+      )
+    )
+    res.status(201).json(items)
   } catch (error) {
     res.status(500).json({ error: 'Errore interno' })
   }

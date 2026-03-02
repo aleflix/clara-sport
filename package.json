@@ -13,5 +13,9 @@
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
+  },
+  "dependencies": {
+    "@types/pdfkit": "^0.17.5",
+    "pdfkit": "^0.15.2"
   }
 }

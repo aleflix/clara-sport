@@ -26,11 +26,11 @@ export default function ArchiveManagerial() {
 
   const { data: staff = [], isLoading } = useQuery({
     queryKey: ['staff-managerial-archived'],
-    queryFn: () => api.get<StaffMember[]>(`/api/staff?isArchived=true&ruolo=${ROLES.join(',')}`).then(r => r.data),
+    queryFn: () => api.get<StaffMember[]>(`/staff?isArchived=true&ruolo=${ROLES.join(',')}`).then(r => r.data),
   })
 
   const restoreMutation = useMutation({
-    mutationFn: (id: string) => api.put(`/api/staff/${id}`, { isArchived: false }),
+    mutationFn: (id: string) => api.put(`/staff/${id}`, { isArchived: false }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['staff-managerial-archived'] })
       queryClient.invalidateQueries({ queryKey: ['staff-managerial'] })
@@ -65,7 +65,7 @@ export default function ArchiveManagerial() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">Nessun dirigente archiviato</div>
       ) : (
@@ -90,7 +90,7 @@ export default function ArchiveManagerial() {
                   <td className="px-6 py-4 text-sm text-gray-600">{m.email || '-'}</td>
                   <td className="px-6 py-4 text-sm text-gray-600">{m.telefono || '-'}</td>
                   <td className="px-6 py-4 text-right">
-                    <button onClick={() => restoreMutation.mutate(m.id)} className="flex items-center gap-1 ml-auto text-sm text-blue-600 hover:text-blue-800">
+                    <button onClick={() => restoreMutation.mutate(m.id)} className="flex items-center gap-1 ml-auto text-sm text-[#204798] hover:text-[#204798]">
                       <RotateCcw className="h-4 w-4" /> Ripristina
                     </button>
                   </td>

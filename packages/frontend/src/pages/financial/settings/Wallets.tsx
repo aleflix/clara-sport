@@ -16,7 +16,7 @@ interface Wallet {
 const formatCurrency = (amount: number) =>
   new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(amount)
 
-const TIPO_OPTIONS = ['Banca', 'Cassa', 'PayPal', 'GoleePay']
+const TIPO_OPTIONS = ['Banca', 'Cassa', 'PayPal', 'ClaraPay']
 
 export default function Wallets() {
   const queryClient = useQueryClient()
@@ -27,14 +27,14 @@ export default function Wallets() {
 
   const { data: wallets = [], isLoading } = useQuery({
     queryKey: ['wallets'],
-    queryFn: () => api.get('/api/wallets').then(r => r.data),
+    queryFn: () => api.get('/wallets').then(r => r.data),
   })
 
   const saveMutation = useMutation({
     mutationFn: (data: typeof form) =>
       editing
-        ? api.put(`/api/wallets/${editing.id}`, data)
-        : api.post('/api/wallets', data),
+        ? api.put(`/wallets/${editing.id}`, data)
+        : api.post('/wallets', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['wallets'] })
       toast.success(editing ? 'Wallet aggiornato' : 'Wallet creato')
@@ -44,7 +44,7 @@ export default function Wallets() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/wallets/${id}`),
+    mutationFn: (id: string) => api.delete(`/wallets/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['wallets'] })
       toast.success('Wallet eliminato')
@@ -82,14 +82,14 @@ export default function Wallets() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Wallet</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 bg-[#204798] text-white px-4 py-2 rounded-lg hover:bg-[#1a3c82]">
           <Plus className="w-4 h-4" /> Nuovo Wallet
         </button>
       </div>
 
       <div className="mb-4 relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-        <input type="text" placeholder="Cerca wallet..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+        <input type="text" placeholder="Cerca wallet..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#204798] focus:border-transparent" />
       </div>
 
       {isLoading ? (
@@ -103,11 +103,11 @@ export default function Wallets() {
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-lg font-semibold text-gray-900">{w.nome}</h3>
                 <div className="flex gap-1">
-                  <button onClick={() => openEdit(w)} className="text-blue-600 hover:text-blue-800 p-1"><Edit className="w-4 h-4" /></button>
-                  <button onClick={() => { if (confirm('Eliminare questo wallet?')) deleteMutation.mutate(w.id) }} className="text-red-600 hover:text-red-800 p-1"><Trash2 className="w-4 h-4" /></button>
+                  <button onClick={() => openEdit(w)} className="text-[#204798] hover:text-[#204798] p-1"><Edit className="w-4 h-4" /></button>
+                  <button onClick={() => { if (confirm('Eliminare questo wallet?')) deleteMutation.mutate(w.id) }} className="text-[#F5333F] hover:text-red-800 p-1"><Trash2 className="w-4 h-4" /></button>
                 </div>
               </div>
-              <span className="inline-block px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 mb-3">{w.tipo}</span>
+              <span className="inline-block px-2 py-1 rounded-full text-xs font-medium bg-[#204798]/10 text-[#204798] mb-3">{w.tipo}</span>
               <div className="space-y-1 text-sm">
                 <div className="flex justify-between">
                   <span className="text-gray-500">Saldo Iniziale</span>
@@ -135,25 +135,25 @@ export default function Wallets() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Nome</label>
-                <input type="text" required value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="text" required value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
-                <select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                <select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]">
                   {TIPO_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Saldo Iniziale (€)</label>
-                <input type="number" step="0.01" required value={form.saldoIniziale} onChange={e => setForm({ ...form, saldoIniziale: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="number" step="0.01" required value={form.saldoIniziale} onChange={e => setForm({ ...form, saldoIniziale: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">IBAN</label>
-                <input type="text" value={form.iban} onChange={e => setForm({ ...form, iban: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="text" value={form.iban} onChange={e => setForm({ ...form, iban: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

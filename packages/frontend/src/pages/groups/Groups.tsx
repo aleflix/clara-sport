@@ -34,11 +34,11 @@ export default function Groups() {
 
   const { data: groups = [], isLoading } = useQuery({
     queryKey: ['groups', stagione],
-    queryFn: () => api.get<Group[]>(`/api/groups?stagione=${stagione}`).then(r => r.data),
+    queryFn: () => api.get<Group[]>(`/groups?stagione=${stagione}`).then(r => r.data),
   })
 
   const createMutation = useMutation({
-    mutationFn: (data: GroupForm) => api.post('/api/groups', { ...data, stagione }),
+    mutationFn: (data: GroupForm) => api.post('/groups', { ...data, stagione }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['groups'] })
       toast.success('Gruppo creato')
@@ -48,7 +48,7 @@ export default function Groups() {
   })
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: GroupForm }) => api.put(`/api/groups/${id}`, data),
+    mutationFn: ({ id, data }: { id: string; data: GroupForm }) => api.put(`/groups/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['groups'] })
       toast.success('Gruppo aggiornato')
@@ -58,7 +58,7 @@ export default function Groups() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/groups/${id}`),
+    mutationFn: (id: string) => api.delete(`/groups/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['groups'] })
       toast.success('Gruppo eliminato')
@@ -67,7 +67,7 @@ export default function Groups() {
   })
 
   const duplicateMutation = useMutation({
-    mutationFn: (group: Group) => api.post('/api/groups', { nome: `Copia di ${group.nome}`, tipo: group.tipo, stagione }),
+    mutationFn: (group: Group) => api.post('/groups', { nome: `Copia di ${group.nome}`, tipo: group.tipo, stagione }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['groups'] })
       toast.success('Gruppo duplicato')
@@ -149,7 +149,7 @@ export default function Groups() {
           <button onClick={handleExport} className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">
             <Download className="h-4 w-4" /> Esporta
           </button>
-          <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+          <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
             <Plus className="h-4 w-4" /> Nuovo Gruppo
           </button>
         </div>
@@ -176,7 +176,7 @@ export default function Groups() {
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" />
+          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" />
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">
@@ -201,7 +201,7 @@ export default function Groups() {
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-gray-900">{group.nome}</span>
-                      <Link to={`/athletes?groupId=${group.id}`} className="flex items-center gap-1 text-xs text-blue-600 hover:underline">
+                      <Link to={`/athletes?groupId=${group.id}`} className="flex items-center gap-1 text-xs text-[#204798] hover:underline">
                         <Users className="h-3 w-3" /> Vai agli atleti
                       </Link>
                     </div>
@@ -213,13 +213,13 @@ export default function Groups() {
                     {group.atleti_count + group.tecnici_count + group.dirigenti_count}
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <button onClick={() => openEdit(group)} className="mr-2 text-gray-400 hover:text-blue-600" title="Modifica">
+                    <button onClick={() => openEdit(group)} className="mr-2 text-gray-400 hover:text-[#204798]" title="Modifica">
                       <Pencil className="h-4 w-4" />
                     </button>
-                    <button onClick={() => duplicateMutation.mutate(group)} className="mr-2 text-gray-400 hover:text-blue-600" title="Duplica">
+                    <button onClick={() => duplicateMutation.mutate(group)} className="mr-2 text-gray-400 hover:text-[#204798]" title="Duplica">
                       <Copy className="h-4 w-4" />
                     </button>
-                    <button onClick={() => handleDelete(group)} className="text-gray-400 hover:text-red-600" title="Elimina">
+                    <button onClick={() => handleDelete(group)} className="text-gray-400 hover:text-[#F5333F]" title="Elimina">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </td>
@@ -264,7 +264,7 @@ export default function Groups() {
                 <button type="button" onClick={closeModal} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">
                   Annulla
                 </button>
-                <button type="submit" className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+                <button type="submit" className="rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
                   {editing ? 'Salva' : 'Crea'}
                 </button>
               </div>

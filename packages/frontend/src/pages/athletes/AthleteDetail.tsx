@@ -65,30 +65,30 @@ export default function AthleteDetail() {
 
   const { data: athlete, isLoading } = useQuery({
     queryKey: ['athlete', id],
-    queryFn: () => api.get<Athlete>(`/api/athletes/${id}`).then(r => r.data),
+    queryFn: () => api.get<Athlete>(`/athletes/${id}`).then(r => r.data),
     enabled: !!id,
   })
 
   const { data: consents = [] } = useQuery({
     queryKey: ['athlete-consents', id],
-    queryFn: () => api.get<Consent[]>(`/api/athletes/${id}/consents`).then(r => r.data),
+    queryFn: () => api.get<Consent[]>(`/athletes/${id}/consents`).then(r => r.data),
     enabled: !!id && activeTab === 'Consensi',
   })
 
   const { data: transactions = [] } = useQuery({
     queryKey: ['athlete-transactions', id],
-    queryFn: () => api.get<Transaction[]>(`/api/athletes/${id}/transactions`).then(r => r.data),
+    queryFn: () => api.get<Transaction[]>(`/athletes/${id}/transactions`).then(r => r.data),
     enabled: !!id && activeTab === 'Pagamenti',
   })
 
   const { data: documents = [], isLoading: documentsLoading, isError: documentsError } = useQuery({
     queryKey: ['athlete-documents', id],
-    queryFn: () => api.get<Document[]>(`/api/documents?athleteId=${id}`).then(r => r.data),
+    queryFn: () => api.get<Document[]>(`/documents?athleteId=${id}`).then(r => r.data),
     enabled: !!id && activeTab === 'Documenti',
   })
 
   const updateMutation = useMutation({
-    mutationFn: (data: Partial<Athlete>) => api.put(`/api/athletes/${id}`, data),
+    mutationFn: (data: Partial<Athlete>) => api.put(`/athletes/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['athlete', id] })
       toast.success('Atleta aggiornato')
@@ -107,7 +107,7 @@ export default function AthleteDetail() {
   }
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+    return <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
   }
 
   if (!athlete) {
@@ -128,7 +128,7 @@ export default function AthleteDetail() {
 
       {/* Profile card */}
       <div className="flex gap-4 rounded-lg border border-gray-200 bg-white p-4">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-600">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#204798]/10 text-xl font-bold text-[#204798]">
           {athlete.nome[0]}{athlete.cognome[0]}
         </div>
         <div className="flex-1 grid grid-cols-4 gap-4 text-sm">
@@ -143,7 +143,7 @@ export default function AthleteDetail() {
       <div className="border-b border-gray-200">
         <nav className="flex gap-6">
           {TABS.map(tab => (
-            <button key={tab} onClick={() => setActiveTab(tab)} className={clsx('border-b-2 px-1 py-3 text-sm font-medium', activeTab === tab ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700')}>
+            <button key={tab} onClick={() => setActiveTab(tab)} className={clsx('border-b-2 px-1 py-3 text-sm font-medium', activeTab === tab ? 'border-[#204798] text-[#204798]' : 'border-transparent text-gray-500 hover:text-gray-700')}>
               {tab}
             </button>
           ))}
@@ -156,7 +156,7 @@ export default function AthleteDetail() {
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-lg font-semibold">Dati Anagrafici</h3>
             {editing ? (
-              <button onClick={handleSave} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+              <button onClick={handleSave} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
                 <Save className="h-4 w-4" /> Salva
               </button>
             ) : (
@@ -213,7 +213,7 @@ export default function AthleteDetail() {
               {athlete.gruppi.map(g => (
                 <div key={g.id} className="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3">
                   <span className="text-sm font-medium">{g.nome}</span>
-                  <Link to="/groups" className="text-sm text-blue-600 hover:underline">Vai al gruppo</Link>
+                  <Link to="/groups" className="text-sm text-[#204798] hover:underline">Vai al gruppo</Link>
                 </div>
               ))}
             </div>
@@ -262,7 +262,7 @@ export default function AthleteDetail() {
                   <tr key={t.id}>
                     <td className="px-4 py-2 text-sm text-gray-600">{format(new Date(t.data), 'dd/MM/yyyy')}</td>
                     <td className="px-4 py-2 text-sm text-gray-900">{t.descrizione}</td>
-                    <td className={clsx('px-4 py-2 text-right text-sm font-medium', t.tipo === 'ENTRATA' ? 'text-green-600' : 'text-red-600')}>
+                    <td className={clsx('px-4 py-2 text-right text-sm font-medium', t.tipo === 'ENTRATA' ? 'text-green-600' : 'text-[#F5333F]')}>
                       {t.tipo === 'USCITA' ? '-' : ''}€{t.importo.toFixed(2)}
                     </td>
                     <td className="px-4 py-2 text-center text-sm">{statusBadge(t.stato)}</td>
@@ -278,12 +278,12 @@ export default function AthleteDetail() {
         <div className="rounded-lg border border-gray-200 bg-white p-6">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-lg font-semibold">Documenti</h3>
-            <button onClick={() => navigate('/documents')} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+            <button onClick={() => navigate('/documents')} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
               <Plus className="h-4 w-4" /> Genera nuovo documento
             </button>
           </div>
           {documentsLoading ? (
-            <div className="flex justify-center py-8"><div className="h-6 w-6 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+            <div className="flex justify-center py-8"><div className="h-6 w-6 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
           ) : documentsError ? (
             <p className="text-sm text-red-500">Errore nel caricamento dei documenti</p>
           ) : documents.length === 0 ? (
@@ -299,7 +299,7 @@ export default function AthleteDetail() {
                       <p className="text-xs text-gray-500">Generato il {format(new Date(doc.data_generazione), 'dd/MM/yyyy')}</p>
                     </div>
                   </div>
-                  <a href={doc.download_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-blue-600 hover:underline">
+                  <a href={doc.download_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-[#204798] hover:underline">
                     <Download className="h-4 w-4" /> Scarica
                   </a>
                 </div>
@@ -316,7 +316,7 @@ function statusBadge(status: string) {
   const colors: Record<string, string> = {
     VALIDA: 'bg-green-100 text-green-800', SCADUTA: 'bg-red-100 text-red-800',
     IN_ATTESA: 'bg-yellow-100 text-yellow-800', NESSUNA: 'bg-gray-100 text-gray-800',
-    ATTIVO: 'bg-green-100 text-green-800', INVITATO: 'bg-blue-100 text-blue-800',
+    ATTIVO: 'bg-green-100 text-green-800', INVITATO: 'bg-[#204798]/10 text-[#204798]',
     NON_REGISTRATO: 'bg-gray-100 text-gray-800', PAGATO: 'bg-green-100 text-green-800',
     DA_PAGARE: 'bg-red-100 text-red-800', PARZIALE: 'bg-yellow-100 text-yellow-800',
   }

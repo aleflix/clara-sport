@@ -31,7 +31,7 @@ export default function General() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['organization'],
-    queryFn: () => api.get('/api/organizations/current').then(r => r.data),
+    queryFn: () => api.get('/organizations/me').then(r => r.data),
   })
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export default function General() {
   }, [data])
 
   const saveMutation = useMutation({
-    mutationFn: (d: OrgGeneral) => api.put('/api/organizations/current', d),
+    mutationFn: (d: OrgGeneral) => api.put('/organizations/me', d),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['organization'] })
       toast.success('Dati generali salvati')
@@ -85,7 +85,7 @@ export default function General() {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" />
+        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" />
       </div>
     )
   }
@@ -178,9 +178,9 @@ export default function General() {
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {form.sportPraticati.map(s => (
-              <span key={s} className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-800">
+              <span key={s} className="inline-flex items-center gap-1 rounded-full bg-[#204798]/10 px-3 py-1 text-sm text-[#204798]">
                 {s}
-                <button type="button" onClick={() => removeSport(s)} className="text-blue-600 hover:text-blue-800">&times;</button>
+                <button type="button" onClick={() => removeSport(s)} className="text-[#204798] hover:text-[#204798]">&times;</button>
               </span>
             ))}
           </div>
@@ -190,7 +190,7 @@ export default function General() {
           <button
             type="submit"
             disabled={saveMutation.isPending}
-            className="flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg bg-[#204798] px-6 py-2 text-sm text-white hover:bg-[#1a3c82] disabled:opacity-50"
           >
             <Save className="h-4 w-4" />
             {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}

@@ -14,6 +14,20 @@ router.get('/', verifyToken, async (req: AuthRequest, res: Response) => {
   }
 })
 
+router.get('/causali', verifyToken, async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await prisma.transaction.findMany({
+      where: { organizationId: req.user!.organizationId },
+      select: { causale: true },
+      distinct: ['causale'],
+      orderBy: { causale: 'asc' },
+    })
+    res.json(result.map((r: { causale: string }) => r.causale).filter(Boolean))
+  } catch (error) {
+    res.status(500).json({ error: 'Errore interno' })
+  }
+})
+
 router.get('/:id', verifyToken, async (req: AuthRequest, res: Response) => {
   try {
     const item = await prisma.wallet.findUnique({ where: { id: req.params.id }, include: { transactions: true } })

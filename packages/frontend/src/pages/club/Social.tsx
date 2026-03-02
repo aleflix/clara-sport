@@ -32,7 +32,7 @@ export default function Social() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['organization'],
-    queryFn: () => api.get('/api/organizations/current').then(r => r.data),
+    queryFn: () => api.get('/organizations/me').then(r => r.data),
   })
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export default function Social() {
   }, [data])
 
   const saveMutation = useMutation({
-    mutationFn: (d: SocialLinks) => api.put('/api/organizations/current', d),
+    mutationFn: (d: SocialLinks) => api.put('/organizations/me', d),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['organization'] })
       toast.success('Link social salvati')
@@ -64,7 +64,7 @@ export default function Social() {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" />
+        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" />
       </div>
     )
   }
@@ -91,7 +91,7 @@ export default function Social() {
           <button
             type="submit"
             disabled={saveMutation.isPending}
-            className="flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg bg-[#204798] px-6 py-2 text-sm text-white hover:bg-[#1a3c82] disabled:opacity-50"
           >
             <Save className="h-4 w-4" />
             {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}

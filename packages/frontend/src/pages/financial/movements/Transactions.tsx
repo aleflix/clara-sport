@@ -4,6 +4,16 @@ import toast from 'react-hot-toast'
 import { Plus, Edit, Trash2, Search, Download, Filter } from 'lucide-react'
 import api from '../../../hooks/useApi'
 
+interface WalletObject {
+  id: string
+  nome: string
+  tipo?: string
+  saldoIniziale?: number
+  iban?: string
+  organizationId?: string
+  createdAt?: string
+}
+
 interface Transaction {
   id: string
   importo: number
@@ -11,9 +21,15 @@ interface Transaction {
   causale: string
   metodoPagamento: string
   data: string
-  wallet: string
+  wallet: string | WalletObject
   descrizione: string
 }
+
+const getWalletId = (wallet: string | WalletObject): string =>
+  typeof wallet === 'object' ? wallet.id : wallet
+
+const getWalletName = (wallet: string | WalletObject): string =>
+  typeof wallet === 'object' ? wallet.nome : wallet
 
 interface Summary {
   totaleEntrate: number
@@ -24,7 +40,7 @@ interface Summary {
 const formatCurrency = (amount: number) =>
   new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(amount)
 
-const METODI_PAGAMENTO = ['Contanti', 'Bonifico', 'Carta', 'PayPal', 'GoleePay', 'Altro']
+const METODI_PAGAMENTO = ['Contanti', 'Bonifico', 'Carta', 'PayPal', 'ClaraPay', 'Altro']
 
 export default function Transactions() {
   const queryClient = useQueryClient()
@@ -48,29 +64,29 @@ export default function Transactions() {
 
   const { data: transactions = [], isLoading } = useQuery({
     queryKey: ['transactions', filterTipo, filterMetodo, filterCausale, dateFrom, dateTo],
-    queryFn: () => api.get(`/api/transactions?${queryParams.toString()}`).then(r => r.data),
+    queryFn: () => api.get(`/transactions?${queryParams.toString()}`).then(r => r.data),
   })
 
   const { data: summary } = useQuery<Summary>({
     queryKey: ['transactions-summary', filterTipo, filterMetodo, filterCausale, dateFrom, dateTo],
-    queryFn: () => api.get(`/api/transactions/summary?${queryParams.toString()}`).then(r => r.data),
+    queryFn: () => api.get(`/transactions/summary?${queryParams.toString()}`).then(r => r.data),
   })
 
   const { data: causali = [] } = useQuery<string[]>({
     queryKey: ['causali'],
-    queryFn: () => api.get('/api/wallets/causali').then(r => r.data),
+    queryFn: () => api.get('/wallets/causali').then(r => r.data),
   })
 
   const { data: wallets = [] } = useQuery<{ id: string; nome: string }[]>({
     queryKey: ['wallets'],
-    queryFn: () => api.get('/api/wallets').then(r => r.data),
+    queryFn: () => api.get('/wallets').then(r => r.data),
   })
 
   const saveMutation = useMutation({
     mutationFn: (data: typeof form) =>
       editing
-        ? api.put(`/api/transactions/${editing.id}`, data)
-        : api.post('/api/transactions', data),
+        ? api.put(`/transactions/${editing.id}`, data)
+        : api.post('/transactions', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] })
       queryClient.invalidateQueries({ queryKey: ['transactions-summary'] })
@@ -81,7 +97,7 @@ export default function Transactions() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/transactions/${id}`),
+    mutationFn: (id: string) => api.delete(`/transactions/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] })
       queryClient.invalidateQueries({ queryKey: ['transactions-summary'] })
@@ -98,7 +114,7 @@ export default function Transactions() {
 
   const openEdit = (t: Transaction) => {
     setEditing(t)
-    setForm({ importo: String(t.importo), tipo: t.tipo, causale: t.causale, metodoPagamento: t.metodoPagamento, data: t.data.split('T')[0], wallet: t.wallet, descrizione: t.descrizione })
+    setForm({ importo: String(t.importo), tipo: t.tipo, causale: t.causale, metodoPagamento: t.metodoPagamento, data: t.data.split('T')[0], wallet: getWalletId(t.wallet), descrizione: t.descrizione })
     setShowModal(true)
   }
 
@@ -114,7 +130,7 @@ export default function Transactions() {
 
   const handleExport = async () => {
     try {
-      const res = await api.get(`/api/transactions/export?${queryParams.toString()}`, { responseType: 'blob' })
+      const res = await api.get(`/transactions/export?${queryParams.toString()}`, { responseType: 'blob' })
       const url = window.URL.createObjectURL(new Blob([res.data]))
       const link = document.createElement('a')
       link.href = url
@@ -139,7 +155,7 @@ export default function Transactions() {
           <button onClick={handleExport} className="flex items-center gap-2 border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-50">
             <Download className="w-4 h-4" /> Esporta
           </button>
-          <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+          <button onClick={openCreate} className="flex items-center gap-2 bg-[#204798] text-white px-4 py-2 rounded-lg hover:bg-[#1a3c82]">
             <Plus className="w-4 h-4" /> Nuovo Movimento
           </button>
         </div>
@@ -152,11 +168,11 @@ export default function Transactions() {
             <div className="text-2xl font-bold text-green-700">{formatCurrency(summary.totaleEntrate)}</div>
           </div>
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-            <div className="text-sm text-red-600 font-medium">Totale Uscite</div>
-            <div className="text-2xl font-bold text-red-700">{formatCurrency(summary.totaleUscite)}</div>
+            <div className="text-sm text-[#F5333F] font-medium">Totale Uscite</div>
+            <div className="text-2xl font-bold text-[#F5333F]">{formatCurrency(summary.totaleUscite)}</div>
           </div>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <div className="text-sm text-blue-600 font-medium">Saldo</div>
+          <div className="bg-[#204798]/5 border border-blue-200 rounded-lg p-4">
+            <div className="text-sm text-[#204798] font-medium">Saldo</div>
             <div className="text-2xl font-bold text-blue-700">{formatCurrency(summary.saldo)}</div>
           </div>
         </div>
@@ -165,9 +181,9 @@ export default function Transactions() {
       <div className="flex gap-4 mb-4">
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input type="text" placeholder="Cerca movimenti..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+          <input type="text" placeholder="Cerca movimenti..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#204798] focus:border-transparent" />
         </div>
-        <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-2 px-4 py-2 border rounded-lg ${showFilters ? 'bg-blue-50 border-blue-300' : 'border-gray-300 hover:bg-gray-50'}`}>
+        <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-2 px-4 py-2 border rounded-lg ${showFilters ? 'bg-[#204798]/5 border-[#204798]/50' : 'border-gray-300 hover:bg-gray-50'}`}>
           <Filter className="w-4 h-4" /> Filtri
         </button>
       </div>
@@ -217,13 +233,13 @@ export default function Transactions() {
                   <td className="px-6 py-4 text-sm">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${t.tipo === 'Entrata' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>{t.tipo}</span>
                   </td>
-                  <td className={`px-6 py-4 text-sm font-medium ${t.tipo === 'Entrata' ? 'text-green-700' : 'text-red-700'}`}>{t.tipo === 'Entrata' ? '+' : '-'}{formatCurrency(t.importo)}</td>
+                  <td className={`px-6 py-4 text-sm font-medium ${t.tipo === 'Entrata' ? 'text-green-700' : 'text-[#F5333F]'}`}>{t.tipo === 'Entrata' ? '+' : '-'}{formatCurrency(t.importo)}</td>
                   <td className="px-6 py-4 text-sm text-gray-700">{t.causale}</td>
                   <td className="px-6 py-4 text-sm text-gray-700">{t.metodoPagamento}</td>
-                  <td className="px-6 py-4 text-sm text-gray-700">{t.wallet}</td>
+                  <td className="px-6 py-4 text-sm text-gray-700">{getWalletName(t.wallet)}</td>
                   <td className="px-6 py-4 text-right space-x-2">
-                    <button onClick={() => openEdit(t)} className="text-blue-600 hover:text-blue-800"><Edit className="w-4 h-4 inline" /></button>
-                    <button onClick={() => { if (confirm('Eliminare questo movimento?')) deleteMutation.mutate(t.id) }} className="text-red-600 hover:text-red-800"><Trash2 className="w-4 h-4 inline" /></button>
+                    <button onClick={() => openEdit(t)} className="text-[#204798] hover:text-[#204798]"><Edit className="w-4 h-4 inline" /></button>
+                    <button onClick={() => { if (confirm('Eliminare questo movimento?')) deleteMutation.mutate(t.id) }} className="text-[#F5333F] hover:text-red-800"><Trash2 className="w-4 h-4 inline" /></button>
                   </td>
                 </tr>
               ))}
@@ -240,32 +256,32 @@ export default function Transactions() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Importo (€)</label>
-                  <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                  <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
-                  <select required value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                  <select required value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]">
                     <option value="Entrata">Entrata</option>
                     <option value="Uscita">Uscita</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Data</label>
-                  <input type="date" required value={form.data} onChange={e => setForm({ ...form, data: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                  <input type="date" required value={form.data} onChange={e => setForm({ ...form, data: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Metodo Pagamento</label>
-                  <select value={form.metodoPagamento} onChange={e => setForm({ ...form, metodoPagamento: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                  <select value={form.metodoPagamento} onChange={e => setForm({ ...form, metodoPagamento: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]">
                     {METODI_PAGAMENTO.map(m => <option key={m} value={m}>{m}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Causale</label>
-                  <input type="text" value={form.causale} onChange={e => setForm({ ...form, causale: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                  <input type="text" value={form.causale} onChange={e => setForm({ ...form, causale: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Wallet</label>
-                  <select value={form.wallet} onChange={e => setForm({ ...form, wallet: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                  <select value={form.wallet} onChange={e => setForm({ ...form, wallet: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]">
                     <option value="">Seleziona wallet</option>
                     {wallets.map((w: { id: string; nome: string }) => <option key={w.id} value={w.id}>{w.nome}</option>)}
                   </select>
@@ -273,11 +289,11 @@ export default function Transactions() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Descrizione</label>
-                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <textarea value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

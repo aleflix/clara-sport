@@ -65,7 +65,7 @@ async function main() {
   const hashedPassword = await bcrypt.hash('password123', 10)
   await prisma.user.create({
     data: {
-      email: 'admin@golee.it',
+      email: 'admin@clara-sport.it',
       password: hashedPassword,
       role: 'MANAGER',
       organizationId: org.id,
@@ -471,7 +471,7 @@ async function main() {
 
   console.log('Seed completed successfully!')
   console.log(`  - Organization: ${org.ragioneSociale}`)
-  console.log(`  - User: admin@golee.it / password123`)
+  console.log(`  - User: admin@clara-sport.it / password123`)
   console.log(`  - Seasons: 2`)
   console.log(`  - Groups: ${groups.length}`)
   console.log(`  - Athletes: ${athletes.length}`)

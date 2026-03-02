@@ -176,6 +176,7 @@ model Organization {
   reasons          Reason[]
   categories       Category[]
   compensations    Compensation[]
+  consentTypes     ConsentType[]
 }
 
 model Season {
@@ -352,6 +353,20 @@ model Consent {
   createdAt        DateTime  @default(now())
 
   @@index([athleteId])
+}
+
+model ConsentType {
+  id             String   @id @default(cuid())
+  key            String
+  label          String
+  descrizione    String?
+  obbligatorio   Boolean  @default(false)
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt      DateTime @default(now())
+
+  @@unique([organizationId, key])
+  @@index([organizationId])
 }
 
 model Transaction {

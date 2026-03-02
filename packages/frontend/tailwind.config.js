@@ -6,18 +6,20 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
       colors: {
         sidebar: {
-          DEFAULT: '#1e293b',
-          hover: '#334155',
-          active: '#3b82f6',
+          DEFAULT: '#204798',
+          hover: '#1a3c82',
+          active: '#F5333F',
         },
         brand: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
+          red: '#F5333F',
+          'red-dark': '#d62b36',
+          blue: '#204798',
+          'blue-dark': '#1a3c82',
         },
       },
     },

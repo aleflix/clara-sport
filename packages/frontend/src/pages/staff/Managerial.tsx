@@ -46,30 +46,30 @@ export default function Managerial() {
 
   const { data: staff = [], isLoading } = useQuery({
     queryKey: ['staff-managerial'],
-    queryFn: () => api.get<StaffMember[]>(`/api/staff?ruolo=${ROLES.join(',')}`).then(r => r.data),
+    queryFn: () => api.get<StaffMember[]>(`/staff?ruolo=${ROLES.join(',')}`).then(r => r.data),
   })
 
   const createMutation = useMutation({
-    mutationFn: (data: StaffForm) => api.post('/api/staff', data),
+    mutationFn: (data: StaffForm) => api.post('/staff', data),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['staff-managerial'] }); toast.success('Dirigente aggiunto'); closeModal() },
     onError: () => toast.error('Errore nella creazione'),
   })
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: StaffForm }) => api.put(`/api/staff/${id}`, data),
+    mutationFn: ({ id, data }: { id: string; data: StaffForm }) => api.put(`/staff/${id}`, data),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['staff-managerial'] }); toast.success('Dirigente aggiornato'); closeModal() },
     onError: () => toast.error('Errore nell\'aggiornamento'),
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/staff/${id}`),
+    mutationFn: (id: string) => api.delete(`/staff/${id}`),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['staff-managerial'] }); toast.success('Dirigente rimosso') },
     onError: () => toast.error('Errore nell\'eliminazione'),
   })
 
   const inviteMutation = useMutation({
     mutationFn: ({ staffId, ruoloPortale }: { staffId: string; ruoloPortale: string }) =>
-      api.post('/api/auth/invite-staff', { staffId, ruoloPortale }),
+      api.post('/auth/invite-staff', { staffId, ruoloPortale }),
     onSuccess: () => { toast.success('Credenziali inviate con successo'); setCredentialsModal(null) },
     onError: () => toast.error('Errore nell\'invio delle credenziali'),
   })
@@ -116,7 +116,7 @@ export default function Managerial() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Staff Dirigenziale</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
           <Plus className="h-4 w-4" /> Aggiungi Dirigente
         </button>
       </div>
@@ -133,7 +133,7 @@ export default function Managerial() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">Nessun dirigente trovato</div>
       ) : (
@@ -159,8 +159,8 @@ export default function Managerial() {
                   <td className="px-6 py-4 text-sm text-gray-600">{m.telefono || '-'}</td>
                   <td className="px-6 py-4 text-right">
                     <button onClick={() => openCredentials(m)} className="mr-2 text-gray-400 hover:text-green-600" title="Credenziali accesso"><KeyRound className="h-4 w-4" /></button>
-                    <button onClick={() => openEdit(m)} className="mr-2 text-gray-400 hover:text-blue-600"><Pencil className="h-4 w-4" /></button>
-                    <button onClick={() => handleDelete(m)} className="text-gray-400 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                    <button onClick={() => openEdit(m)} className="mr-2 text-gray-400 hover:text-[#204798]"><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => handleDelete(m)} className="text-gray-400 hover:text-[#F5333F]"><Trash2 className="h-4 w-4" /></button>
                   </td>
                 </tr>
               ))}
@@ -186,7 +186,7 @@ export default function Managerial() {
               <div><label className="mb-1 block text-sm font-medium text-gray-700">Telefono</label><input value={form.telefono} onChange={e => setForm(f => ({ ...f, telefono: e.target.value }))} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" /></div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">Annulla</button>
-                <button type="submit" className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">{editing ? 'Salva' : 'Aggiungi'}</button>
+                <button type="submit" className="rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">{editing ? 'Salva' : 'Aggiungi'}</button>
               </div>
             </form>
           </div>

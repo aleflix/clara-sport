@@ -52,16 +52,16 @@ export default function Athletes() {
 
   const { data: athletes = [], isLoading } = useQuery({
     queryKey: ['athletes', stagione],
-    queryFn: () => api.get<Athlete[]>(`/api/athletes?stagione=${stagione}`).then(r => r.data),
+    queryFn: () => api.get<Athlete[]>(`/athletes?stagione=${stagione}`).then(r => r.data),
   })
 
   const { data: groups = [] } = useQuery({
     queryKey: ['groups', stagione],
-    queryFn: () => api.get<{ id: string; nome: string }[]>(`/api/groups?stagione=${stagione}`).then(r => r.data),
+    queryFn: () => api.get<{ id: string; nome: string }[]>(`/groups?stagione=${stagione}`).then(r => r.data),
   })
 
   const createMutation = useMutation({
-    mutationFn: (data: AthleteForm) => api.post('/api/athletes', { ...data, stagione }),
+    mutationFn: (data: AthleteForm) => api.post('/athletes', { ...data, stagione }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['athletes'] })
       toast.success('Atleta aggiunto')
@@ -75,7 +75,7 @@ export default function Athletes() {
     mutationFn: (file: File) => {
       const formData = new FormData()
       formData.append('file', file)
-      return api.post('/api/athletes/import', formData, {
+      return api.post('/athletes/import', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
     },
@@ -88,7 +88,7 @@ export default function Athletes() {
 
   const bulkMutation = useMutation({
     mutationFn: (payload: { action: 'archive' | 'delete'; ids: string[] }) =>
-      api.post('/api/athletes/bulk', payload),
+      api.post('/athletes/bulk', payload),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['athletes'] })
       setSelected(new Set())
@@ -142,18 +142,18 @@ export default function Athletes() {
       IN_ATTESA: 'bg-yellow-100 text-yellow-800',
       NESSUNA: 'bg-gray-100 text-gray-800',
       ATTIVO: 'bg-green-100 text-green-800',
-      INVITATO: 'bg-blue-100 text-blue-800',
+      INVITATO: 'bg-[#204798]/10 text-[#204798]',
       NON_REGISTRATO: 'bg-gray-100 text-gray-800',
     }
     return (
       <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${colors[status] || 'bg-gray-100 text-gray-800'}`}>
-        {status.replace(/_/g, ' ')}
+        {status ? status.replace(/_/g, ' ') : '—'}
       </span>
     )
   }
 
   function handleExport() {
-    api.get(`/api/athletes/export?stagione=${stagione}`, { responseType: 'blob' })
+    api.get(`/athletes/export?stagione=${stagione}`, { responseType: 'blob' })
       .then(res => {
         const blob = new Blob([res.data], { type: 'text/csv' })
         const url = URL.createObjectURL(blob)
@@ -199,7 +199,7 @@ export default function Athletes() {
           <button onClick={() => fileInputRef.current?.click()} className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">
             <Upload className="h-4 w-4" /> Importa
           </button>
-          <button onClick={() => setModalOpen(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+          <button onClick={() => setModalOpen(true)} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
             <Plus className="h-4 w-4" /> Aggiungi Atleta
           </button>
         </div>
@@ -232,10 +232,10 @@ export default function Athletes() {
       )}
 
       {selected.size > 0 && (
-        <div className="flex items-center gap-4 rounded-lg bg-blue-50 px-4 py-2 text-sm text-blue-800">
+        <div className="flex items-center gap-4 rounded-lg bg-[#204798]/5 px-4 py-2 text-sm text-[#204798]">
           <span>{selected.size} selezionati</span>
           <div className="relative">
-            <button onClick={() => setBatchMenuOpen(!batchMenuOpen)} className="flex items-center gap-1 rounded-lg border border-blue-300 bg-white px-3 py-1 text-sm text-blue-700 hover:bg-blue-50">
+            <button onClick={() => setBatchMenuOpen(!batchMenuOpen)} className="flex items-center gap-1 rounded-lg border border-[#204798]/50 bg-white px-3 py-1 text-sm text-blue-700 hover:bg-[#204798]/5">
               Azioni selezionati <ChevronDown className="h-3 w-3" />
             </button>
             {batchMenuOpen && (
@@ -243,7 +243,7 @@ export default function Athletes() {
                 <button onClick={() => handleBulkAction('archive')} className="block w-full px-4 py-2 text-left text-sm hover:bg-gray-50">
                   Archivia selezionati
                 </button>
-                <button onClick={() => handleBulkAction('delete')} className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50">
+                <button onClick={() => handleBulkAction('delete')} className="block w-full px-4 py-2 text-left text-sm text-[#F5333F] hover:bg-gray-50">
                   Elimina selezionati
                 </button>
               </div>
@@ -253,7 +253,7 @@ export default function Athletes() {
       )}
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">Nessun atleta trovato</div>
       ) : (
@@ -287,7 +287,7 @@ export default function Athletes() {
                     <td className="px-4 py-3 text-sm text-gray-600">{athlete.email || '-'}</td>
                     <td className="px-4 py-3 text-sm text-gray-600">{athlete.telefono || '-'}</td>
                     <td className="px-4 py-3 text-sm text-gray-600 font-mono">{athlete.codice_fiscale || '-'}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{athlete.gruppi.map(g => g.nome).join(', ') || '-'}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{(athlete.gruppi ?? []).map((g: any) => g.nome).join(', ') || '-'}</td>
                     <td className="px-4 py-3 text-center">{statusBadge(athlete.app_status)}</td>
                     <td className="px-4 py-3 text-center">{statusBadge(athlete.tessera_status)}</td>
                     <td className="relative px-4 py-3 text-right" onClick={e => e.stopPropagation()}>
@@ -297,7 +297,7 @@ export default function Athletes() {
                       {menuOpen === athlete.id && (
                         <div className="absolute right-4 top-10 z-10 w-40 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
                           <button onClick={() => { navigate(`/athletes/${athlete.id}`); setMenuOpen(null) }} className="block w-full px-4 py-2 text-left text-sm hover:bg-gray-50">Dettaglio</button>
-                          <button onClick={() => setMenuOpen(null)} className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50">Archivia</button>
+                          <button onClick={() => setMenuOpen(null)} className="block w-full px-4 py-2 text-left text-sm text-[#F5333F] hover:bg-gray-50">Archivia</button>
                         </div>
                       )}
                     </td>
@@ -312,7 +312,7 @@ export default function Athletes() {
               <p className="text-sm text-gray-600">{filtered.length} atleti totali</p>
               <div className="flex gap-1">
                 {Array.from({ length: totalPages }, (_, i) => (
-                  <button key={i} onClick={() => setPage(i)} className={`rounded px-3 py-1 text-sm ${page === i ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
+                  <button key={i} onClick={() => setPage(i)} className={`rounded px-3 py-1 text-sm ${page === i ? 'bg-[#204798] text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
                     {i + 1}
                   </button>
                 ))}
@@ -356,7 +356,7 @@ export default function Athletes() {
               </div>
               <div className="col-span-2 flex justify-end gap-3 pt-2">
                 <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">Annulla</button>
-                <button type="submit" className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">Aggiungi</button>
+                <button type="submit" className="rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">Aggiungi</button>
               </div>
             </form>
           </div>

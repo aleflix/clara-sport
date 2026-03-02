@@ -25,11 +25,11 @@ export default function ArchiveAthletes() {
 
   const { data: athletes = [], isLoading } = useQuery({
     queryKey: ['athletes-archived'],
-    queryFn: () => api.get<Athlete[]>('/api/athletes?isArchived=true').then(r => r.data),
+    queryFn: () => api.get<Athlete[]>('/athletes?isArchived=true').then(r => r.data),
   })
 
   const restoreMutation = useMutation({
-    mutationFn: (id: string) => api.put(`/api/athletes/${id}`, { isArchived: false }),
+    mutationFn: (id: string) => api.put(`/athletes/${id}`, { isArchived: false }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['athletes-archived'] })
       queryClient.invalidateQueries({ queryKey: ['athletes'] })
@@ -66,7 +66,7 @@ export default function ArchiveAthletes() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">Nessun atleta archiviato</div>
       ) : (
@@ -94,7 +94,7 @@ export default function ArchiveAthletes() {
                     <td className="px-6 py-4 text-sm text-gray-600">{a.telefono || '-'}</td>
                     <td className="px-6 py-4 text-sm text-gray-600 font-mono">{a.codice_fiscale || '-'}</td>
                     <td className="px-6 py-4 text-right">
-                      <button onClick={() => restoreMutation.mutate(a.id)} className="flex items-center gap-1 ml-auto text-sm text-blue-600 hover:text-blue-800" title="Ripristina">
+                      <button onClick={() => restoreMutation.mutate(a.id)} className="flex items-center gap-1 ml-auto text-sm text-[#204798] hover:text-[#204798]" title="Ripristina">
                         <RotateCcw className="h-4 w-4" /> Ripristina
                       </button>
                     </td>
@@ -108,7 +108,7 @@ export default function ArchiveAthletes() {
               <p className="text-sm text-gray-600">{filtered.length} atleti archiviati</p>
               <div className="flex gap-1">
                 {Array.from({ length: totalPages }, (_, i) => (
-                  <button key={i} onClick={() => setPage(i)} className={`rounded px-3 py-1 text-sm ${page === i ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}>{i + 1}</button>
+                  <button key={i} onClick={() => setPage(i)} className={`rounded px-3 py-1 text-sm ${page === i ? 'bg-[#204798] text-white' : 'text-gray-600 hover:bg-gray-100'}`}>{i + 1}</button>
                 ))}
               </div>
             </div>

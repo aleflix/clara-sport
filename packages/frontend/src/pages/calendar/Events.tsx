@@ -49,12 +49,12 @@ export default function Events() {
 
   const { data: events = [], isLoading } = useQuery({
     queryKey: ['events'],
-    queryFn: () => api.get<Event[]>('/api/events').then(r => r.data),
+    queryFn: () => api.get<Event[]>('/events').then(r => r.data),
   })
 
   const { data: staff = [] } = useQuery({
     queryKey: ['staff'],
-    queryFn: () => api.get<{ id: string; nome: string; cognome: string }[]>('/api/staff').then(r => r.data),
+    queryFn: () => api.get<{ id: string; nome: string; cognome: string }[]>('/staff').then(r => r.data),
   })
 
   const luoghi = useMemo(() => {
@@ -64,7 +64,7 @@ export default function Events() {
 
   const saveMutation = useMutation({
     mutationFn: (data: EventForm) =>
-      editing ? api.put(`/api/events/${editing.id}`, data) : api.post('/api/events', data),
+      editing ? api.put(`/events/${editing.id}`, data) : api.post('/events', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['events'] })
       toast.success(editing ? 'Evento aggiornato' : 'Evento creato')
@@ -74,7 +74,7 @@ export default function Events() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/events/${id}`),
+    mutationFn: (id: string) => api.delete(`/events/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['events'] })
       toast.success('Evento eliminato')
@@ -142,7 +142,7 @@ export default function Events() {
   const typeColor = (tipo: string) => {
     const colors: Record<string, string> = {
       Allenamento: 'bg-green-100 text-green-800',
-      Partita: 'bg-blue-100 text-blue-800',
+      Partita: 'bg-[#204798]/10 text-[#204798]',
       Riunione: 'bg-yellow-100 text-yellow-800',
       Evento: 'bg-purple-100 text-purple-800',
     }
@@ -169,7 +169,7 @@ export default function Events() {
         {daysList.map((d, i) => {
           const dayEvents = getEventsForDay(d)
           return (
-            <div key={i} onClick={() => openCreate(format(d, 'yyyy-MM-dd'))} className={`min-h-[300px] cursor-pointer p-2 ${isSameDay(d, new Date()) ? 'bg-blue-50' : ''}`}>
+            <div key={i} onClick={() => openCreate(format(d, 'yyyy-MM-dd'))} className={`min-h-[300px] cursor-pointer p-2 ${isSameDay(d, new Date()) ? 'bg-[#204798]/5' : ''}`}>
               <div className="space-y-2">
                 {dayEvents.length === 0 ? (
                   <p className="py-8 text-center text-xs text-gray-400">Nessun evento</p>
@@ -195,7 +195,7 @@ export default function Events() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Calendario Eventi</h1>
-        <button onClick={() => openCreate()} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+        <button onClick={() => openCreate()} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
           <Plus className="h-4 w-4" /> Nuovo Evento
         </button>
       </div>
@@ -203,7 +203,7 @@ export default function Events() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1 rounded-lg border border-gray-300 p-1">
           {([['month', 'Mese'], ['week', 'Settimana'], ['3days', '3 Giorni'], ['day', 'Giorno'], ['agenda', 'Agenda']] as [ViewMode, string][]).map(([v, label]) => (
-            <button key={v} onClick={() => setView(v)} className={`rounded-md px-3 py-1 text-sm ${view === v ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}`}>
+            <button key={v} onClick={() => setView(v)} className={`rounded-md px-3 py-1 text-sm ${view === v ? 'bg-[#204798] text-white' : 'hover:bg-gray-100'}`}>
               {label}
             </button>
           ))}
@@ -235,7 +235,7 @@ export default function Events() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : view === 'agenda' ? (
         <div className="space-y-2">
           {filteredEvents.length === 0 ? (
@@ -273,7 +273,7 @@ export default function Events() {
                 <div
                   key={i}
                   onClick={() => openCreate(format(d, 'yyyy-MM-dd'))}
-                  className={`min-h-[100px] cursor-pointer p-1 ${!isSameMonth(d, currentDate) ? 'bg-gray-50 text-gray-400' : ''} ${isSameDay(d, new Date()) ? 'bg-blue-50' : ''}`}
+                  className={`min-h-[100px] cursor-pointer p-1 ${!isSameMonth(d, currentDate) ? 'bg-gray-50 text-gray-400' : ''} ${isSameDay(d, new Date()) ? 'bg-[#204798]/5' : ''}`}
                 >
                   <div className="text-right text-xs font-medium">{format(d, 'd')}</div>
                   <div className="mt-1 space-y-1">
@@ -315,8 +315,8 @@ export default function Events() {
       )}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 overflow-y-auto p-4 !mt-0">
+          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl my-auto">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold">{editing ? 'Modifica Evento' : 'Nuovo Evento'}</h2>
               <button onClick={closeModal} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
@@ -359,14 +359,14 @@ export default function Events() {
               <div className="flex justify-between pt-2">
                 <div>
                   {editing && (
-                    <button type="button" onClick={() => { if (confirm('Eliminare questo evento?')) { deleteMutation.mutate(editing.id); closeModal() } }} className="rounded-lg border border-red-300 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                    <button type="button" onClick={() => { if (confirm('Eliminare questo evento?')) { deleteMutation.mutate(editing.id); closeModal() } }} className="rounded-lg border border-red-300 px-4 py-2 text-sm text-[#F5333F] hover:bg-[#F5333F]/5">
                       Elimina
                     </button>
                   )}
                 </div>
                 <div className="flex gap-3">
                   <button type="button" onClick={closeModal} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">Annulla</button>
-                  <button type="submit" disabled={saveMutation.isPending} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50">
+                  <button type="submit" disabled={saveMutation.isPending} className="rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82] disabled:opacity-50">
                     {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                   </button>
                 </div>

@@ -30,7 +30,7 @@ export default function Prints() {
 
   const { data: customTemplates = [] } = useQuery<PrintTemplate[]>({
     queryKey: ['print-templates'],
-    queryFn: () => api.get('/api/reports/templates').then(r => r.data),
+    queryFn: () => api.get('/reports/templates').then(r => r.data),
   })
 
   const allTemplates = [...TEMPLATES, ...customTemplates]
@@ -38,7 +38,7 @@ export default function Prints() {
   const handlePrint = async (templateId: string) => {
     try {
       setSelectedTemplate(templateId)
-      const res = await api.get(`/api/reports/print/${templateId}?dataFrom=${dateFrom}&dataTo=${dateTo}`, {
+      const res = await api.get(`/reports/print/${templateId}?dataFrom=${dateFrom}&dataTo=${dateTo}`, {
         responseType: 'blob',
       })
       const url = window.URL.createObjectURL(new Blob([res.data], { type: 'text/html' }))
@@ -58,7 +58,7 @@ export default function Prints() {
   const handleDownloadPdf = async (templateId: string) => {
     try {
       setSelectedTemplate(templateId)
-      const res = await api.get(`/api/reports/print/${templateId}/pdf?dataFrom=${dateFrom}&dataTo=${dateTo}`, {
+      const res = await api.get(`/reports/print/${templateId}/pdf?dataFrom=${dateFrom}&dataTo=${dateTo}`, {
         responseType: 'blob',
       })
       const url = window.URL.createObjectURL(new Blob([res.data]))
@@ -82,11 +82,11 @@ export default function Prints() {
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <label className="text-sm text-gray-600">Da:</label>
-            <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" />
+            <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#204798]" />
           </div>
           <div className="flex items-center gap-2">
             <label className="text-sm text-gray-600">A:</label>
-            <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" />
+            <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#204798]" />
           </div>
         </div>
       </div>
@@ -95,8 +95,8 @@ export default function Prints() {
         {allTemplates.map((template) => (
           <div key={template.id} className="bg-white rounded-lg shadow border border-gray-200 p-6">
             <div className="flex items-start gap-3 mb-4">
-              <div className="p-2 bg-blue-50 rounded-lg">
-                <FileText className="w-6 h-6 text-blue-600" />
+              <div className="p-2 bg-[#204798]/5 rounded-lg">
+                <FileText className="w-6 h-6 text-[#204798]" />
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900">{template.nome}</h3>
@@ -107,7 +107,7 @@ export default function Prints() {
               <button
                 onClick={() => handlePrint(template.id)}
                 disabled={selectedTemplate === template.id}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm"
+                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50 text-sm"
               >
                 <Printer className="w-4 h-4" />
                 {selectedTemplate === template.id ? 'Generazione...' : 'Stampa'}

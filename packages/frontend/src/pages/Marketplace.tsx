@@ -11,7 +11,7 @@ interface Product {
 const featuredProducts: Product[] = [
   {
     icon: <CreditCard size={24} />,
-    name: 'Golee Pay',
+    name: 'Clara Pay',
     description: 'Gestisci i pagamenti online delle quote e delle iscrizioni. I genitori pagano con carta o bonifico direttamente dall\'app.',
     price: '€ 29/mese',
     featured: true,
@@ -25,7 +25,7 @@ const featuredProducts: Product[] = [
   },
   {
     icon: <Globe size={24} />,
-    name: 'Golee Web',
+    name: 'Clara Web',
     description: 'Un sito web professionale per la tua società sportiva. Aggiornamenti automatici, news e calendario integrato.',
     price: '€ 15/mese',
     featured: true,
@@ -56,7 +56,7 @@ const otherServices: Product[] = [
 function ProductCard({ product }: { product: Product }) {
   return (
     <div className={`card p-6 flex flex-col ${product.featured ? 'border-blue-200 ring-1 ring-blue-100' : ''}`}>
-      <div className={`p-3 rounded-lg w-fit mb-4 ${product.featured ? 'bg-blue-50 text-blue-600' : 'bg-gray-50 text-gray-600'}`}>
+      <div className={`p-3 rounded-lg w-fit mb-4 ${product.featured ? 'bg-[#204798]/5 text-[#204798]' : 'bg-gray-50 text-gray-600'}`}>
         {product.icon}
       </div>
       <h3 className="text-lg font-semibold text-gray-900">{product.name}</h3>

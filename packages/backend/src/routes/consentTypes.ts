@@ -1,0 +1,52 @@
+import { Router, Response } from 'express'
+import { PrismaClient } from '@prisma/client'
+import { verifyToken, AuthRequest } from '../middleware/auth'
+
+const router = Router()
+const prisma = new PrismaClient()
+
+router.get('/', verifyToken, async (req: AuthRequest, res: Response) => {
+  try {
+    const items = await prisma.consentType.findMany({
+      where: { organizationId: req.user!.organizationId },
+      orderBy: { createdAt: 'asc' },
+    })
+    res.json(items)
+  } catch (error) {
+    res.status(500).json({ error: 'Errore interno' })
+  }
+})
+
+router.post('/', verifyToken, async (req: AuthRequest, res: Response) => {
+  try {
+    const item = await prisma.consentType.create({
+      data: { ...req.body, organizationId: req.user!.organizationId },
+    })
+    res.status(201).json(item)
+  } catch (error) {
+    res.status(500).json({ error: 'Errore interno' })
+  }
+})
+
+router.put('/:id', verifyToken, async (req: AuthRequest, res: Response) => {
+  try {
+    const item = await prisma.consentType.update({
+      where: { id: req.params.id },
+      data: req.body,
+    })
+    res.json(item)
+  } catch (error) {
+    res.status(500).json({ error: 'Errore interno' })
+  }
+})
+
+router.delete('/:id', verifyToken, async (req: AuthRequest, res: Response) => {
+  try {
+    await prisma.consentType.delete({ where: { id: req.params.id } })
+    res.status(204).send()
+  } catch (error) {
+    res.status(500).json({ error: 'Errore interno' })
+  }
+})
+
+export default router

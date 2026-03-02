@@ -74,7 +74,7 @@ const actionGroups: ActionGroup[] = [
     cards: [
       { icon: <HelpCircle size={20} />, title: 'Centro assistenza', description: 'Trova risposte alle domande', path: '/quick-actions' },
       { icon: <PlayCircle size={20} />, title: 'Video tutorial', description: 'Guide video sulla piattaforma', path: '/quick-actions' },
-      { icon: <ExternalLink size={20} />, title: 'Golee.it', description: 'Visita il sito ufficiale', path: '/quick-actions' },
+      { icon: <ExternalLink size={20} />, title: 'ClaraSport.it', description: 'Visita il sito ufficiale', path: '/quick-actions' },
     ],
   },
 ]
@@ -96,7 +96,7 @@ export default function QuickActions() {
                 onClick={() => navigate(card.path)}
                 className="card p-4 text-left hover:shadow-md hover:border-blue-200 transition-all group"
               >
-                <div className="p-2 bg-blue-50 text-blue-600 rounded-lg w-fit mb-3 group-hover:bg-blue-100 transition-colors">
+                <div className="p-2 bg-[#204798]/5 text-[#204798] rounded-lg w-fit mb-3 group-hover:bg-[#204798]/10 transition-colors">
                   {card.icon}
                 </div>
                 <h3 className="text-sm font-semibold text-gray-900">{card.title}</h3>

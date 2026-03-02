@@ -30,12 +30,12 @@ export default function Members() {
 
   const { data: members = [], isLoading } = useQuery({
     queryKey: ['members'],
-    queryFn: () => api.get<Member[]>('/api/members').then(r => r.data),
+    queryFn: () => api.get<Member[]>('/members').then(r => r.data),
   })
 
   const saveMutation = useMutation({
     mutationFn: (data: MemberForm) =>
-      editing ? api.put(`/api/members/${editing.id}`, data) : api.post('/api/members', data),
+      editing ? api.put(`/members/${editing.id}`, data) : api.post('/members', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['members'] })
       toast.success(editing ? 'Socio aggiornato' : 'Socio aggiunto')
@@ -45,7 +45,7 @@ export default function Members() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/members/${id}`),
+    mutationFn: (id: string) => api.delete(`/members/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['members'] })
       toast.success('Socio eliminato')
@@ -81,7 +81,7 @@ export default function Members() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Soci</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
           <Plus className="h-4 w-4" /> Nuovo Socio
         </button>
       </div>
@@ -92,7 +92,7 @@ export default function Members() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">Nessun socio trovato</div>
       ) : (
@@ -121,8 +121,8 @@ export default function Members() {
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <button onClick={() => openEdit(m)} className="mr-2 text-gray-400 hover:text-blue-600"><Pencil className="h-4 w-4" /></button>
-                    <button onClick={() => { if (confirm(`Eliminare "${m.cognome} ${m.nome}"?`)) deleteMutation.mutate(m.id) }} className="text-gray-400 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                    <button onClick={() => openEdit(m)} className="mr-2 text-gray-400 hover:text-[#204798]"><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => { if (confirm(`Eliminare "${m.cognome} ${m.nome}"?`)) deleteMutation.mutate(m.id) }} className="text-gray-400 hover:text-[#F5333F]"><Trash2 className="h-4 w-4" /></button>
                   </td>
                 </tr>
               ))}
@@ -161,7 +161,7 @@ export default function Members() {
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

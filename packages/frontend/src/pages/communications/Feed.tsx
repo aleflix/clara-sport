@@ -32,17 +32,17 @@ export default function Feed() {
 
   const { data: posts = [], isLoading } = useQuery({
     queryKey: ['posts'],
-    queryFn: () => api.get<Post[]>('/api/posts').then(r => r.data),
+    queryFn: () => api.get<Post[]>('/posts').then(r => r.data),
   })
 
   const { data: groups = [] } = useQuery({
     queryKey: ['groups'],
-    queryFn: () => api.get<{ id: string; nome: string }[]>('/api/groups').then(r => r.data),
+    queryFn: () => api.get<{ id: string; nome: string }[]>('/groups').then(r => r.data),
   })
 
   const saveMutation = useMutation({
     mutationFn: (data: PostForm) =>
-      editing ? api.put(`/api/posts/${editing.id}`, data) : api.post('/api/posts', data),
+      editing ? api.put(`/posts/${editing.id}`, data) : api.post('/posts', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] })
       toast.success(editing ? 'Post aggiornato' : 'Post creato')
@@ -52,7 +52,7 @@ export default function Feed() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/posts/${id}`),
+    mutationFn: (id: string) => api.delete(`/posts/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] })
       toast.success('Post eliminato')
@@ -105,17 +105,17 @@ export default function Feed() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Feed</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82]">
           <Plus className="h-4 w-4" /> Nuovo Post
         </button>
       </div>
 
       <div className="flex items-center gap-4">
         <div className="flex rounded-lg border border-gray-300 p-1">
-          <button onClick={() => setTab('pubblicato')} className={`flex items-center gap-1 rounded-md px-3 py-1 text-sm ${tab === 'pubblicato' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}`}>
+          <button onClick={() => setTab('pubblicato')} className={`flex items-center gap-1 rounded-md px-3 py-1 text-sm ${tab === 'pubblicato' ? 'bg-[#204798] text-white' : 'hover:bg-gray-100'}`}>
             <Eye className="h-4 w-4" /> Pubblicati
           </button>
-          <button onClick={() => setTab('bozza')} className={`flex items-center gap-1 rounded-md px-3 py-1 text-sm ${tab === 'bozza' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}`}>
+          <button onClick={() => setTab('bozza')} className={`flex items-center gap-1 rounded-md px-3 py-1 text-sm ${tab === 'bozza' ? 'bg-[#204798] text-white' : 'hover:bg-gray-100'}`}>
             <EyeOff className="h-4 w-4" /> Bozze
           </button>
         </div>
@@ -126,7 +126,7 @@ export default function Feed() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">
           {tab === 'pubblicato' ? 'Nessun post pubblicato' : 'Nessuna bozza'}
@@ -144,7 +144,7 @@ export default function Feed() {
                       {new Date(post.dataCreazione).toLocaleDateString('it-IT')}
                     </p>
                     {post.groupIds && post.groupIds.length > 0 ? (
-                      <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">
+                      <span className="rounded-full bg-[#204798]/10 px-2 py-0.5 text-xs font-medium text-[#204798]">
                         {post.groupIds.length} {post.groupIds.length === 1 ? 'gruppo' : 'gruppi'}
                       </span>
                     ) : (
@@ -153,8 +153,8 @@ export default function Feed() {
                   </div>
                 </div>
                 <div className="flex gap-2 ml-4">
-                  <button onClick={() => openEdit(post)} className="text-gray-400 hover:text-blue-600"><Pencil className="h-4 w-4" /></button>
-                  <button onClick={() => { if (confirm(`Eliminare "${post.titolo}"?`)) deleteMutation.mutate(post.id) }} className="text-gray-400 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                  <button onClick={() => openEdit(post)} className="text-gray-400 hover:text-[#204798]"><Pencil className="h-4 w-4" /></button>
+                  <button onClick={() => { if (confirm(`Eliminare "${post.titolo}"?`)) deleteMutation.mutate(post.id) }} className="text-gray-400 hover:text-[#F5333F]"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>
             </div>
@@ -204,7 +204,7 @@ export default function Feed() {
                             type="checkbox"
                             checked={(form.groupIds || []).includes(g.id)}
                             onChange={() => toggleGroup(g.id)}
-                            className="rounded border-gray-300 text-blue-600"
+                            className="rounded border-gray-300 text-[#204798]"
                           />
                           {g.nome}
                         </label>
@@ -222,7 +222,7 @@ export default function Feed() {
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={closeModal} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="rounded-lg bg-[#204798] px-4 py-2 text-sm text-white hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>

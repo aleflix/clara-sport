@@ -8,12 +8,14 @@ const prisma = new PrismaClient()
 router.get('/', verifyToken, async (req: AuthRequest, res: Response) => {
   try {
     const orgId = req.user!.organizationId
-    const { groupId, isArchived, search, annoNascita, seasonId, confermato } = req.query
+    const { groupId, isArchived, search, annoNascita, seasonId, stagione, confermato } = req.query
 
     const where: any = { organizationId: orgId }
 
     if (isArchived !== undefined) {
       where.isArchived = isArchived === 'true'
+    } else {
+      where.isArchived = false
     }
 
     if (search) {
@@ -31,17 +33,50 @@ router.get('/', verifyToken, async (req: AuthRequest, res: Response) => {
       }
     }
 
-    if (groupId || seasonId || confermato !== undefined) {
+    // Resolve season name → ID
+    let resolvedSeasonId = seasonId as string | undefined
+    if (stagione && !resolvedSeasonId) {
+      const season = await prisma.season.findFirst({
+        where: { organizationId: orgId, nome: stagione as string },
+      })
+      if (season) resolvedSeasonId = season.id
+    }
+
+    if (groupId || resolvedSeasonId || confermato !== undefined) {
       const gsFilter: any = {}
       if (groupId) gsFilter.groupId = groupId as string
-      if (seasonId) gsFilter.seasonId = seasonId as string
+      if (resolvedSeasonId) gsFilter.seasonId = resolvedSeasonId
       if (confermato !== undefined) gsFilter.confermato = confermato === 'true'
       where.groupSeasons = { some: gsFilter }
     }
 
-    const items = await prisma.athlete.findMany({ where, orderBy: { cognome: 'asc' } })
-    res.json(items)
+    const groupSeasonsInclude: any = {
+      include: { group: true },
+    }
+    if (resolvedSeasonId) groupSeasonsInclude.where = { seasonId: resolvedSeasonId }
+
+    const items = await prisma.athlete.findMany({
+      where,
+      orderBy: { cognome: 'asc' },
+      include: {
+        groupSeasons: groupSeasonsInclude,
+        appAccount: true,
+      },
+    })
+
+    // Shape response: aggiunge campi snake_case + `gruppi` per compatibilità frontend
+    const result = items.map(a => ({
+      ...a,
+      data_nascita: a.dataNascita,
+      codice_fiscale: a.codiceFiscale,
+      app_status: a.appAccount?.status ?? null,
+      tessera_status: null,
+      gruppi: a.groupSeasons.map((gs: any) => ({ id: gs.group.id, nome: gs.group.nome })),
+    }))
+
+    res.json(result)
   } catch (error) {
+    console.error(error)
     res.status(500).json({ error: 'Errore interno' })
   }
 })

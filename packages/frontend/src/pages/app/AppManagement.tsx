@@ -24,12 +24,12 @@ export default function AppManagement() {
 
   const { data: accounts = [], isLoading } = useQuery({
     queryKey: ['app-accounts'],
-    queryFn: () => api.get<AppAccount[]>('/api/app-accounts').then(r => r.data),
+    queryFn: () => api.get<AppAccount[]>('/app-accounts').then(r => r.data),
   })
 
   const { data: groups = [] } = useQuery({
     queryKey: ['groups'],
-    queryFn: () => api.get<{ id: string; nome: string }[]>('/api/groups').then(r => r.data),
+    queryFn: () => api.get<{ id: string; nome: string }[]>('/groups').then(r => r.data),
   })
 
   const stats = useMemo(() => ({
@@ -76,7 +76,7 @@ export default function AppManagement() {
         </div>
         <div onClick={() => setFilterStato(filterStato === 'inattivo' ? '' : 'inattivo')} className={`cursor-pointer rounded-lg border p-4 ${filterStato === 'inattivo' ? 'border-red-500 bg-red-50' : 'border-gray-200 bg-white'}`}>
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-red-100 p-2"><UserX className="h-5 w-5 text-red-600" /></div>
+            <div className="rounded-lg bg-red-100 p-2"><UserX className="h-5 w-5 text-[#F5333F]" /></div>
             <div>
               <p className="text-2xl font-bold text-gray-900">{stats.inattivi}</p>
               <p className="text-sm text-gray-500">Inattivi</p>
@@ -121,7 +121,7 @@ export default function AppManagement() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 py-12 text-center text-gray-500">Nessun account trovato</div>
       ) : (
@@ -155,7 +155,7 @@ export default function AppManagement() {
                   </td>
                   <td className="px-6 py-4 text-right">
                     {account.stato !== 'attivo' && (
-                      <button onClick={() => handleInvite(account)} className="text-sm text-blue-600 hover:text-blue-800">
+                      <button onClick={() => handleInvite(account)} className="text-sm text-[#204798] hover:text-[#204798]">
                         Invita
                       </button>
                     )}

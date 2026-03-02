@@ -30,7 +30,7 @@ const defaultData: DashboardData = {
 export default function Dashboard() {
   const { data, isLoading } = useQuery<DashboardData>({
     queryKey: ['dashboard'],
-    queryFn: () => api.get('/api/dashboard').then(r => r.data),
+    queryFn: () => api.get('/dashboard').then(r => r.data),
     placeholderData: defaultData,
   })
 
@@ -42,17 +42,17 @@ export default function Dashboard() {
   }
 
   const d = data || defaultData
-  const cf = d.cashFlow
+  const cf = d.cashFlow || defaultData.cashFlow
 
   const chartData = [
-    { name: 'Incassato', entrate: cf.totalCollected, uscite: cf.totalPaid },
-    { name: 'Da incassare', entrate: cf.toCollect, uscite: cf.toPay },
+    { name: 'Incassato', entrate: cf.totalCollected || 0, uscite: cf.totalPaid || 0 },
+    { name: 'Da incassare', entrate: cf.toCollect || 0, uscite: cf.toPay || 0 },
   ]
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#204798]" />
       </div>
     )
   }
@@ -76,9 +76,9 @@ export default function Dashboard() {
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Flusso di cassa</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
             <MiniStat label="Incassato" value={cf.totalCollected} color="text-green-600" />
-            <MiniStat label="Da incassare" value={cf.toCollect} color="text-blue-600" />
+            <MiniStat label="Da incassare" value={cf.toCollect} color="text-[#204798]" />
             <MiniStat label="Pagato" value={cf.totalPaid} color="text-orange-600" />
-            <MiniStat label="Da pagare" value={cf.toPay} color="text-red-600" />
+            <MiniStat label="Da pagare" value={cf.toPay} color="text-[#F5333F]" />
           </div>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={chartData}>
@@ -96,7 +96,7 @@ export default function Dashboard() {
         {/* Mini calendar */}
         <div className="card p-5">
           <div className="flex items-center gap-2 mb-4">
-            <Calendar size={18} className="text-blue-600" />
+            <Calendar size={18} className="text-[#204798]" />
             <h2 className="text-lg font-semibold text-gray-900">Oggi</h2>
           </div>
           <p className="text-sm text-gray-500 mb-3">
@@ -108,7 +108,7 @@ export default function Dashboard() {
             <ul className="space-y-2">
               {d.events.map(ev => (
                 <li key={ev.id} className="flex items-center gap-2 text-sm">
-                  <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+                  <span className="w-2 h-2 rounded-full bg-[#204798] shrink-0" />
                   <span className="text-gray-700">{ev.title}</span>
                 </li>
               ))}
@@ -150,7 +150,7 @@ export default function Dashboard() {
             </div>
             <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
               <span className="text-sm text-red-800">Scadute</span>
-              <span className="text-lg font-semibold text-red-700">{d.medicalVisits.expired}</span>
+              <span className="text-lg font-semibold text-[#F5333F]">{d.medicalVisits.expired}</span>
             </div>
           </div>
         </div>
@@ -161,7 +161,7 @@ export default function Dashboard() {
 
 function KpiCard({ icon, label, value, color }: { icon: React.ReactNode; label: string; value: string | number; color: string }) {
   const colors: Record<string, string> = {
-    blue: 'bg-blue-50 text-blue-600',
+    blue: 'bg-[#204798]/5 text-[#204798]',
     green: 'bg-green-50 text-green-600',
     emerald: 'bg-emerald-50 text-emerald-600',
     orange: 'bg-orange-50 text-orange-600',

@@ -247,20 +247,20 @@ export default function AppLayout() {
   const sidebarContent = (
     <>
       {/* Logo + Season */}
-      <div className="px-4 py-5 border-b border-slate-700">
+      <div className="px-4 py-5 border-b border-white/10">
         <div className="flex items-center justify-between">
           <h1 className={clsx('font-bold text-white', sidebarCollapsed ? 'text-lg' : 'text-xl')}>
-            {sidebarCollapsed ? 'G' : 'Golee'}
+            {sidebarCollapsed ? 'C' : 'Clara Sport'}
           </h1>
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="hidden lg:block text-slate-400 hover:text-white"
+            className="hidden lg:block text-white/60 hover:text-white"
           >
             <Menu size={18} />
           </button>
         </div>
         {!sidebarCollapsed && (
-          <select className="mt-3 w-full bg-slate-700 text-slate-200 text-sm rounded-lg px-2 py-1.5 border-0 focus:ring-2 focus:ring-blue-500">
+          <select className="mt-3 w-full bg-[#1a3c82] text-white text-sm rounded-lg px-2 py-1.5 border-0 focus:ring-2 focus:ring-[#F5333F]">
             <option>2025/26</option>
             <option>2024/25</option>
             <option>2023/24</option>
@@ -275,7 +275,7 @@ export default function AppLayout() {
             {section.title && !sidebarCollapsed && (
               <div className="sidebar-section">{section.title}</div>
             )}
-            {section.title && sidebarCollapsed && <div className="border-t border-slate-700 my-2" />}
+            {section.title && sidebarCollapsed && <div className="border-t border-white/10 my-2" />}
             {section.items.map((item, iIdx) => (
               <SidebarItem key={iIdx} item={item} collapsed={sidebarCollapsed} />
             ))}
@@ -298,7 +298,7 @@ export default function AppLayout() {
       {/* Sidebar */}
       <aside
         className={clsx(
-          'fixed inset-y-0 left-0 z-50 flex flex-col bg-slate-800 transition-all duration-200 lg:static',
+          'fixed inset-y-0 left-0 z-50 flex flex-col bg-[#204798] transition-all duration-200 lg:static',
           sidebarCollapsed ? 'w-16' : 'w-64',
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
@@ -334,14 +334,14 @@ export default function AppLayout() {
           <div className="flex items-center gap-3">
             <button className="relative p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100">
               <Bell size={18} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#F5333F] rounded-full" />
             </button>
             <div className="relative">
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
                 className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-gray-100"
               >
-                <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-medium">
+                <div className="w-8 h-8 rounded-full bg-[#204798] flex items-center justify-center text-white text-sm font-medium">
                   {user?.name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
                 </div>
                 <ChevronDown size={14} className="text-gray-500 hidden sm:block" />
@@ -357,7 +357,7 @@ export default function AppLayout() {
                       logout()
                       navigate('/login')
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#F5333F] hover:bg-[#F5333F]/5"
                   >
                     <LogOut size={14} />
                     Esci

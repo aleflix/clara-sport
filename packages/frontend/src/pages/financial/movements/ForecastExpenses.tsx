@@ -34,11 +34,11 @@ export default function ForecastExpenses() {
 
   const { data: expenses = [], isLoading } = useQuery({
     queryKey: ['forecast-expenses', filterStato, dateFrom, dateTo],
-    queryFn: () => api.get<ForecastExpense[]>(`/api/forecast-expenses?${queryParams.toString()}`).then(r => r.data),
+    queryFn: () => api.get<ForecastExpense[]>(`/forecast-expenses?${queryParams.toString()}`).then(r => r.data),
   })
 
   const saveMutation = useMutation({
-    mutationFn: (data: typeof form) => api.post('/api/forecast-expenses', { ...data, tipo: 'USCITA' }),
+    mutationFn: (data: typeof form) => api.post('/forecast-expenses', { ...data, tipo: 'USCITA' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['forecast-expenses'] })
       toast.success('Previsione uscita creata')
@@ -68,15 +68,15 @@ export default function ForecastExpenses() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Previsione Uscite</h1>
-        <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        <button onClick={openCreate} className="flex items-center gap-2 bg-[#204798] text-white px-4 py-2 rounded-lg hover:bg-[#1a3c82]">
           <Plus className="w-4 h-4" /> Nuova Previsione
         </button>
       </div>
 
       <div className="grid grid-cols-2 gap-4 mb-6">
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <div className="text-sm text-red-600 font-medium">Totale Previsto</div>
-          <div className="text-2xl font-bold text-red-700">{formatCurrency(totale)}</div>
+          <div className="text-sm text-[#F5333F] font-medium">Totale Previsto</div>
+          <div className="text-2xl font-bold text-[#F5333F]">{formatCurrency(totale)}</div>
         </div>
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
           <div className="text-sm text-yellow-600 font-medium">Da Pagare</div>
@@ -87,9 +87,9 @@ export default function ForecastExpenses() {
       <div className="flex gap-4 mb-4">
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input type="text" placeholder="Cerca per descrizione..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+          <input type="text" placeholder="Cerca per descrizione..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#204798] focus:border-transparent" />
         </div>
-        <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-2 px-4 py-2 border rounded-lg ${showFilters ? 'bg-blue-50 border-blue-300' : 'border-gray-300 hover:bg-gray-50'}`}>
+        <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-2 px-4 py-2 border rounded-lg ${showFilters ? 'bg-[#204798]/5 border-[#204798]/50' : 'border-gray-300 hover:bg-gray-50'}`}>
           <Filter className="w-4 h-4" /> Filtri
         </button>
       </div>
@@ -106,7 +106,7 @@ export default function ForecastExpenses() {
       )}
 
       {isLoading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
+        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#204798]" /></div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-12 text-gray-500">Nessuna previsione di uscita trovata</div>
       ) : (
@@ -124,7 +124,7 @@ export default function ForecastExpenses() {
               {filtered.map((e: ForecastExpense) => (
                 <tr key={e.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 text-sm font-medium text-gray-900">{e.descrizione}</td>
-                  <td className="px-6 py-4 text-sm text-red-700 font-medium">{formatCurrency(e.importo)}</td>
+                  <td className="px-6 py-4 text-sm text-[#F5333F] font-medium">{formatCurrency(e.importo)}</td>
                   <td className="px-6 py-4 text-sm text-gray-700">{new Date(e.scadenza).toLocaleDateString('it-IT')}</td>
                   <td className="px-6 py-4 text-sm">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${
@@ -151,19 +151,19 @@ export default function ForecastExpenses() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Descrizione</label>
-                <input type="text" required value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="text" required value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Importo</label>
-                <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="number" step="0.01" required value={form.importo} onChange={e => setForm({ ...form, importo: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Scadenza</label>
-                <input type="date" required value={form.scadenza} onChange={e => setForm({ ...form, scadenza: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" />
+                <input type="date" required value={form.scadenza} onChange={e => setForm({ ...form, scadenza: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#204798]" />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Annulla</button>
-                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saveMutation.isPending} className="px-4 py-2 bg-[#204798] text-white rounded-lg hover:bg-[#1a3c82] disabled:opacity-50">
                   {saveMutation.isPending ? 'Salvataggio...' : 'Salva'}
                 </button>
               </div>
